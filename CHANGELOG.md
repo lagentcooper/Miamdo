@@ -99,6 +99,9 @@ Deux appariements faux trouvés en chemin, tous deux silencieux :
 - **« Ail semoule » tombait sur `semoule`**, c'est-à-dire du couscous à 1,90 €/kg, pour un
   pot d'épice à 27 €/kg
 
+Les **oignons** passent de 1,85 à **3,98 €/kg** : le libellé « OIGNON JAUNE TUBE 50 » se lit
+500 g — confirmé par l'utilisateur — soit 1,99 € le filet.
+
 Médiane du catalogue : 1,92 → **2,05 €/portion**. Les 160 recettes restent chiffrées de bout
 en bout.
 
