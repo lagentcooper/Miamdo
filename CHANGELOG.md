@@ -57,6 +57,51 @@ ingrédient hors barème.
 Un fichier **`TODO.md`** tient désormais le suivi entre deux sessions : règles permanentes
 (fromages, batch cooking), chantiers ouverts et rappels de procédure.
 
+### Le barème de prix était 20 % trop bas
+
+Deuxième ticket de caisse confronté au barème — Intermarché Toulouse Minimes, 25 articles,
+51,41 €. Le panier reconstitué dans l'app donnait **40,90 € pour 51,00 € réellement payés,
+soit −20 %**.
+
+La cause est structurelle : le barème était calé sur des premiers prix, alors que les
+courses sont faites en marques (Garofalo, Mutti, Polli, Florette, Tipiak, Fiorini).
+
+Relevés au **prix au kilo imprimé** ou au **poids figurant sur le libellé**, donc certains :
+
+| | avant | après |
+|---|---|---|
+| Bœuf haché *(300 g à 5,90 €)* | 16,25 €/kg | **19,65 €/kg** |
+| Gingembre *(prix/kg imprimé)* | 6,90 €/kg | **5,99 €/kg** |
+| Œufs *(6 à 1,58 €)* | 0,38 €/pièce | **0,27 €/pièce** |
+
+Relevés au **format usuel de la marque** :
+
+| | avant | après |
+|---|---|---|
+| Pâtes | 1,75 €/kg | **3,60 €/kg** |
+| Épinards frais | 8,50 €/kg | **15,50 €/kg** |
+| Tomates pelées | 1,75 €/kg | **3,30 €/kg** |
+| Pâtes fraîches farcies | 5,95 €/kg | **8,55 €/kg** |
+| Haricots rouges | 2,60 €/kg | **3,60 €/kg** |
+| Jus de fruits | 1,60 €/l | **2,50 €/l** |
+| Champignons | 5,50 €/kg | **6,35 €/kg** |
+| Chapelure | 3,20 €/kg | **2,50 €/kg** |
+| Brioche | 6,50 €/kg | **4,20 €/kg** |
+| Vin | 6,50 €/l | **5,30 €/l** |
+
+Après correction, le même panier tombe à **−3 %**.
+
+Deux appariements faux trouvés en chemin, tous deux silencieux :
+
+- **« Jus d'orange » était chiffré au prix des oranges au kilo.** La correspondance retient
+  la clé la plus longue : `orange` l'emportait sur `jus`. Trois clés explicites — jus
+  d'orange, de pomme, de raisin — règlent le cas
+- **« Ail semoule » tombait sur `semoule`**, c'est-à-dire du couscous à 1,90 €/kg, pour un
+  pot d'épice à 27 €/kg
+
+Médiane du catalogue : 1,92 → **2,05 €/portion**. Les 160 recettes restent chiffrées de bout
+en bout.
+
 ## 1.10.1 — l'assistant de menu varie enfin
 
 Trois reproches, tous fondés.

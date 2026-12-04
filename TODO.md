@@ -54,6 +54,17 @@ le même menu. Mesuré depuis : 6 menus distincts sur 6.
 de « Changer les critères ». À revérifier sur son iPhone une fois la 1.10.1 installée,
 et rouvrir le sujet si le comportement ne correspond toujours pas.
 
+## 2. Oignons : format du conditionnement à confirmer
+
+Le ticket de décembre porte « OIGNON JAUNE TUBE 50 » à 1,99 €. Sur le même ticket, « 50 »
+vaut 500 g deux fois ailleurs (« SAUTE S/OS 50 », « HACHE PB 15% 300 »), d'où un prix retenu
+de **3,98 €/kg**. Si le tube faisait en réalité 1 kg, c'est 1,99 €/kg et le barème est deux
+fois trop haut.
+
+**À faire** — demander à l'utilisateur le poids du filet, et corriger le cas échéant.
+L'oignon entre dans une grande partie des recettes : l'erreur, si erreur il y a, se voit
+partout.
+
 ## 2. QR code de l'installation *(reporté, pas abandonné)*
 
 Afficher un QR dans Réglages → Cette installation, pour ouvrir l'app sur un autre
@@ -67,7 +78,7 @@ n'existe pas dans le navigateur de test.
 **Pour le faire** — écrire l'encodeur (mode octet, correction M, version automatique),
 le rendre en SVG, le valider avec un vrai téléphone avant de pousser.
 
-## 3. Substitutions pour les préférences alimentaires
+## 3bis. Substitutions pour les préférences alimentaires
 
 L'app *signale* qu'une recette ne colle pas. L'étape suivante : proposer l'échange —
 beurre → margarine, crème → crème de soja, lardons → tofu fumé. Utile aussi pour la
