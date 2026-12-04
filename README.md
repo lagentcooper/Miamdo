@@ -82,6 +82,11 @@ que l'ordinateur soit allumé. Pratique pour essayer, pas pour tous les jours.
 - **Composer ma semaine** : quelques critères — combien de repas, combien de fois tu cuisines,
   temps, budget, envie du moment, vider le placard — et l'app propose un menu complet posé sur
   les jours libres. Chaque plat se remplace d'un tap. Elle ne touche jamais à un repas déjà prévu
+- Les propositions sont **tirées au sort parmi les mieux notées**, pas figées : « Proposer
+  autre chose » donne vraiment autre chose, et chaque emplacement retient ce qu'il t'a déjà
+  montré. Ce que tu as mangé dans les trois dernières semaines est défavorisé
+- Au-delà de trois repas par cuisson, l'app n'écarte **que des plats qui se réchauffent** :
+  pas de pizza ni de salade pour tenir la semaine
 - **Batch cooking** : cuisine la quiche pour 6 une seule fois, l'app étale les portions sur
   les jours suivants. Le jour de cuisson porte les courses, les autres sont des *restes* —
   ni rachetés, ni recomptés dans le budget, mais bien comptés côté nutrition

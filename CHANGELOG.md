@@ -4,6 +4,55 @@ Le numéro affiché dans **Réglages** (et dans la colonne latérale sur grand �
 correspond à celui de `js/version.js`. Le cache hors ligne (`sw.js`) porte le même
 numéro : le changer suffit à faire récupérer la nouvelle version à l'app installée.
 
+## 1.10.1 — l'assistant de menu varie enfin
+
+Trois reproches, tous fondés.
+
+### « Proposer autre chose » ne proposait rien d'autre
+
+Le moteur prenait systématiquement la recette la mieux notée. Il était donc parfaitement
+prévisible : cinq recompositions d'affilée rendaient **cinq fois le même menu**, et le bouton
+avait l'air cassé alors qu'il refaisait exactement son travail.
+
+Le choix se fait maintenant par **tirage au sort pondéré** parmi la tête du classement —
+au moins huit prétendants, au plus un quart du vivier — avec un poids qui reste très favorable
+aux mieux notées. Cinq recompositions donnent cinq menus différents.
+
+### Le remplacement d'un plat faisait l'aller-retour entre deux recettes
+
+Le remplaçant était, là aussi, le mieux noté parmi ceux qui ne figuraient pas déjà au menu.
+En remplaçant A par B, A redevenait disponible et repassait devant : A → B → A → B,
+indéfiniment. D'où l'impression de n'avoir que deux ou trois recettes.
+
+Chaque emplacement garde désormais la **mémoire des plats déjà montrés** et ne repart d'un
+tour neuf qu'une fois le vivier épuisé. Huit remplacements donnent huit recettes différentes.
+
+- Les recettes mangées dans les **trois semaines précédentes** sont défavorisées : c'est ce
+  qui évite de retomber sur le même plat d'une semaine sur l'autre
+- Les écouteurs de la feuille sont posés une fois à l'ouverture, et non à chaque rendu : ils
+  s'empilaient à chaque clic
+
+### Une pizza n'est pas un plat de batch cooking
+
+Trois pizzas au réfrigérateur ne font pas trois dîners. L'aptitude au batch se lisait sur la
+catégorie **« Batch cooking » du carnet**, qui dit seulement qu'une recette se fait en grande
+quantité : elle contient aussi bien un bourguignon qu'une pizza, un brownie ou une compote.
+
+Elle se lit désormais sur ce que le plat devient au réfrigérateur :
+
+- **se garde et se réchauffe** : mijotés, curries, chili, dahl, soupes, gratins, lasagnes,
+  hachis, tajines, couscous, boulettes, farcis…
+- **se mange sur le moment** : pizzas, salades, omelettes, croques, wraps, burgers, papillotes,
+  poêlées, gaufres, œufs, fritures…
+- un plat qui se garde bien mais se fait en un quart d'heure — une soupe express — reste
+  éligible sans être un premier choix
+
+Au-delà de trois repas par cuisson, un plat qui se garde mal est **purement écarté**. Vérifié
+sur trente compositions : aucun n'est passé.
+
+Les gros blocs sont servis en premier, parce que ce sont eux qui ont le moins de candidats
+acceptables.
+
 ## 1.10.0 — les recettes en plusieurs parties
 
 Une recette collée qui détaille une marinade, une salade et une sauce était jusqu'ici
