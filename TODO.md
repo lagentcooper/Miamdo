@@ -1,67 +1,111 @@
-# À faire — prochaines versions
+# À faire — suivi de travail
 
-Liste de travail pour les prochaines sessions. Chaque entrée note *ce qu'on veut*,
-*où ça se branche* dans le code existant, et *ce qui reste à trancher*.
+Liste de travail entre deux sessions. Chaque entrée note *ce qu'on veut*, *où ça se
+branche* dans le code, et *ce qui reste à trancher*. Les chantiers livrés sortent d'ici
+et vivent dans `CHANGELOG.md`.
 
-Les quatre chantiers de la première liste sont livrés en **1.6.0** : préférences
-alimentaires, import en lot, réglages de base, adresse de l'app copiable.
-Ce qui suit est ce qui reste ouvert.
+**Version en ligne : 1.10.1.**
 
 ---
 
-## 1. QR code de l'installation *(reporté, pas abandonné)*
+## Règles permanentes
 
-L'idée : afficher un QR code dans Réglages → Cette installation, pour ouvrir l'app sur
-un autre téléphone sans retaper l'URL.
+Des contraintes posées par l'utilisateur, à respecter dans tout ajout futur.
 
-**Pourquoi ce n'est pas fait** — un QR doit être *généré localement* (pas d'API externe :
-l'app doit rester utilisable hors ligne et ne rien envoyer dehors), soit ~200 lignes
-d'encodeur maison. Et rien ici ne permet de vérifier qu'il se scanne vraiment :
-`BarcodeDetector` n'existe pas dans le navigateur de test. Livrer un QR non vérifié qui
-ne scanne pas serait pire que pas de QR.
+### Fromages
 
-**Pour le faire** — écrire l'encodeur (mode octet, niveau de correction M, version
-automatique), le rendre en SVG, et le valider avec un vrai téléphone avant de pousser.
+Dans les **nouvelles recettes du catalogue** (`js/data/library.js`), n'utiliser que des
+fromages doux et de râpé :
 
-## 2. Réglages écartés à la première passe
+| Autorisés | Refusés |
+|---|---|
+| parmesan, emmental, feta, burrata, mozzarella | comté, gruyère, cheddar, chèvre, reblochon, raclette, bleu, roquefort, mascarpone, ricotta, brie, camembert, et tous les autres |
 
-Retenus en 1.6.0 : thème, premier jour de la semaine, créneaux de repas, magasin, repère
-calorique, portions par défaut. Écartés faute d'usage évident — à reprendre si le besoin
-se fait sentir :
+Les recettes **déjà présentes** qui en contiennent n'ont pas été retirées — elles sont
+utiles à quelqu'un d'autre. Pour les écarter côté app : **Réglages → Préférences
+alimentaires → ingrédients bannis**, y ajouter les fromages non voulus. Le carnet les
+signale alors, et l'assistant de menu ne les propose plus (le filtre `regime` de
+`js/menu.js` passe par `checkRecipe`).
 
-- **Jour de courses** : proposer de générer la liste la veille (demande une notion de
-  rappel, or l'app n'a pas de notifications)
-- **Arrondi aux quantités d'achat** : afficher « 500 g » au lieu de « 480 g » dans la
-  liste. Utile, mais il faut une table des conditionnements courants par produit,
-  sinon l'arrondi tombe à côté
-- **Prénoms du foyer** : sert seulement si on veut des portions par personne
+Recettes existantes concernées : Tartiflette (reblochon), Gratin de butternut au comté,
+Parmentier de canard (comté), Salade de chèvre chaud, Quesadillas poulet-cheddar,
+Œufs cocotte (comté), Pommes de terre farcies (comté), Tiramisu (mascarpone),
+Lasagnes aux légumes (ricotta), Pâtes courgettes et ricotta.
+
+### Batch cooking
+
+Toute recette ajoutée au catalogue porte un drapeau **`garde`** explicite : le plat
+se réchauffe-t-il sur plusieurs jours, oui ou non. C'est ce drapeau que lit
+`tientLaSemaine()` dans `js/menu.js`, avant de retomber sur le vocabulaire de
+`data/moods.js` pour les recettes collées par l'utilisateur, qui n'en ont pas.
+
+Ne jamais se fier à la catégorie « Batch cooking » du carnet pour ça : elle dit
+seulement qu'une recette se fait en grande quantité, et contient des pizzas et des
+gâteaux.
+
+---
+
+## 1. Le bouton « Proposer autre chose » — à reconfirmer
+
+Corrigé en 1.10.1 : le moteur prenait toujours la mieux notée, donc le bouton rendait
+le même menu. Mesuré depuis : 6 menus distincts sur 6.
+
+**Reste à faire** — l'utilisateur a confirmé qu'il parlait bien de ce bouton-là et non
+de « Changer les critères ». À revérifier sur son iPhone une fois la 1.10.1 installée,
+et rouvrir le sujet si le comportement ne correspond toujours pas.
+
+## 2. QR code de l'installation *(reporté, pas abandonné)*
+
+Afficher un QR dans Réglages → Cette installation, pour ouvrir l'app sur un autre
+téléphone sans retaper l'URL.
+
+**Pourquoi ce n'est pas fait** — un QR doit être généré localement (pas d'API externe :
+l'app reste utilisable hors ligne et n'envoie rien dehors), soit ~200 lignes d'encodeur
+maison. Et rien ici ne permet de vérifier qu'il se scanne vraiment : `BarcodeDetector`
+n'existe pas dans le navigateur de test.
+
+**Pour le faire** — écrire l'encodeur (mode octet, correction M, version automatique),
+le rendre en SVG, le valider avec un vrai téléphone avant de pousser.
 
 ## 3. Substitutions pour les préférences alimentaires
 
-Aujourd'hui l'app *signale* qu'une recette ne colle pas. L'étape suivante serait de
-proposer l'échange : beurre → margarine, crème → crème de soja, lardons → tofu fumé.
+L'app *signale* qu'une recette ne colle pas. L'étape suivante : proposer l'échange —
+beurre → margarine, crème → crème de soja, lardons → tofu fumé. Utile aussi pour la
+règle sur les fromages ci-dessus : « remplacer le comté par de l'emmental ».
 
 **Où ça se branche** — `js/diet.js` (`checkRecipe` renvoie déjà l'ingrédient fautif et
-son étiquette), plus une table `data/substitutions.js` clé → remplaçants. La fiche
-pourrait proposer « remplacer et enregistrer une variante ».
+son étiquette), plus une table `data/substitutions.js`.
 
-**À trancher** — modifier la recette en place, ou créer une copie adaptée ? (une copie
-évite de casser la recette d'origine, mais encombre le carnet)
+**À trancher** — modifier la recette en place, ou créer une variante ? Une copie évite
+de casser l'originale mais encombre le carnet.
 
 ## 4. Étiquetage des allergènes à compléter
 
 `data/allergens.js` couvre les clés du barème de prix. Un ingrédient inconnu du barème
-n'est pas étiqueté : il ne déclenchera aucun avertissement. Ce n'est pas grave pour un
-usage courant, mais ça se voit sur des recettes très spécifiques.
+n'est pas étiqueté et ne déclenche aucun avertissement.
 
-**Piste** — permettre d'étiqueter un ingrédient à la main depuis la fiche, comme on
-corrige un prix dans « Mes prix ».
+**Piste** — étiqueter un ingrédient à la main depuis la fiche, comme on corrige un prix
+dans « Mes prix ».
+
+## 5. Réglages écartés à la première passe
+
+À reprendre si le besoin se fait sentir :
+
+- **Jour de courses** : générer la liste la veille (demande un rappel, or l'app n'a pas
+  de notifications)
+- **Arrondi aux quantités d'achat** : « 500 g » plutôt que « 480 g ». Il faut une table
+  des conditionnements courants, sinon l'arrondi tombe à côté
+- **Prénoms du foyer** : utile seulement pour des portions par personne
 
 ---
 
 ## Rappels de procédure
 
 - Incrémenter `APP_VERSION` dans `js/version.js`, reporter le même numéro dans `VERSION`
-  (`sw.js`), ajouter une entrée au `CHANGELOG.md`
+  (`sw.js`) et dans le `<meta name="version">` d'`index.html`, ajouter une entrée au
+  `CHANGELOG.md`
 - Ajouter tout nouveau fichier à la liste `ASSETS` de `sw.js`, sinon il manquera hors ligne
+- Après tout ajout au catalogue : vérifier que **chaque ingrédient est couvert** par
+  `data/prices.js` et `data/nutrition.js`, sinon le coût et les calories sont faux en
+  silence
 - Vérifier au navigateur à plusieurs largeurs avant de pousser

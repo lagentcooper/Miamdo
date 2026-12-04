@@ -6,8 +6,14 @@
 // ou sonore qui dit qu'on peut passer à la suite. Une recette doit pouvoir se
 // faire sans rien savoir d'autre que ce qui est écrit ici.
 
-const R = (name, emoji, cats, servings, time, ingredients, steps) =>
-  ({ name, emoji, cats, servings, time, ingredients, steps });
+// `garde` : le plat se réchauffe-t-il sur plusieurs jours ? C'est ce drapeau que
+// lit l'assistant de menu pour le batch cooking. Il est explicite parce que le
+// deviner au nom du plat n'est pas fiable : une pizza se fait en grande quantité
+// sans faire pour autant trois dîners. Laissé indéfini, l'app retombe sur son
+// vocabulaire (voir `tientLaSemaine` dans js/menu.js).
+const R = (name, emoji, cats, servings, time, ingredients, steps, garde) =>
+  ({ name, emoji, cats, servings, time, ingredients, steps,
+    ...(garde === undefined ? {} : { garde }) });
 
 export const LIBRARY = [
   /* ---------------------------------------------------------- plats mijotés */
@@ -22,7 +28,7 @@ export const LIBRARY = [
     'Verser le vin blanc, remuer jusqu’à ce qu’il soit complètement absorbé.',
     'Ajouter le bouillon une louche à la fois, en remuant régulièrement et en attendant chaque fois que le riz ait presque tout bu avant la louche suivante. Compter 18 min environ.',
     'Goûter : le grain doit être tendre avec un cœur encore ferme. Couper le feu, incorporer le beurre froid en morceaux et le parmesan, puis les champignons. Couvrir 2 min et servir aussitôt — un risotto n’attend pas.',
-  ]),
+  ], false),
   R('Bœuf bourguignon', '🍷', ['batch'], 6, 180, [
     '1,2 kg de bœuf à braiser', '200 g de lardons', '4 carottes', '2 oignons',
     '50 cl de vin rouge', '250 g de champignons', '2 c. à s. de farine', '2 gousses d’ail',
@@ -34,7 +40,7 @@ export const LIBRARY = [
     'Mouiller avec le vin rouge jusqu’à hauteur, en grattant bien le fond de la cocotte à la cuillère en bois pour décoller les sucs — c’est là qu’est le goût. Ajouter l’ail écrasé et un bouquet garni.',
     'Porter à frémissement, couvrir et laisser mijoter 2 h 30 à tout petit feu. La sauce ne doit jamais bouillir franchement : un gros bouillon durcit les fibres au lieu de les fondre.',
     'Poêler les champignons à part et les ajouter 20 min avant la fin. Vérifier la viande : elle doit se défaire à la cuillère. Saler, poivrer, et servir — c’est encore meilleur réchauffé le lendemain.',
-  ]),
+  ], true),
   R('Blanquette de veau', '🍲', ['batch'], 6, 90, [
     '1 kg d’épaule de veau', '3 carottes', '1 oignon', '250 g de champignons',
     '20 cl de crème liquide', '2 jaunes d’œufs', '40 g de beurre', '40 g de farine',
@@ -46,7 +52,7 @@ export const LIBRARY = [
     'Verser le bouillon chaud petit à petit en fouettant sans arrêt. Laisser épaissir 10 min à feu doux en remuant.',
     'Poêler les champignons émincés au beurre et les ajouter à la sauce avec la viande et les carottes.',
     'Hors du feu, mélanger la crème et les jaunes d’œufs dans un bol, puis les incorporer à la sauce en remuant. Ne plus faire bouillir : les jaunes coaguleraient et la sauce grainerait. Rectifier le sel et servir avec du riz.',
-  ]),
+  ], true),
   R('Poulet basquaise', '🌶️', ['batch'], 4, 60, [
     '4 cuisses de poulet', '3 poivrons', '2 oignons', '400 g de tomates pelées',
     '1 chorizo', '2 gousses d’ail', '2 c. à s. d’huile d’olive',
@@ -58,7 +64,7 @@ export const LIBRARY = [
     'Verser les tomates pelées concassées, gratter le fond, puis remettre les cuisses de poulet sur le dessus, peau vers le haut.',
     'Couvrir et laisser mijoter 35 min à feu doux. Découvrir les 10 dernières minutes pour que la sauce réduise et nappe.',
     'Goûter avant de saler : le chorizo sale déjà beaucoup. Servir avec du riz blanc.',
-  ]),
+  ], true),
   R('Tajine poulet, citron & olives', '🍗', ['batch'], 4, 75, [
     '4 cuisses de poulet', '2 citrons confits', '150 g d’olives vertes', '2 oignons',
     '1 c. à c. de cumin', '1 c. à c. de curcuma', '1 c. à s. d’huile d’olive',
@@ -70,7 +76,7 @@ export const LIBRARY = [
     'Couvrir et laisser mijoter 40 min à feu doux.',
     'Rincer les olives, couper les citrons confits en quartiers en retirant la pulpe (on ne garde que l’écorce, la pulpe est très salée). Les ajouter et poursuivre 10 min à découvert.',
     'La sauce doit être courte et sirupeuse. Rectifier en sel seulement à ce moment-là. Servir avec de la semoule.',
-  ]),
+  ], true),
   R('Lasagnes bolognaise', '🍝', ['batch'], 6, 80, [
     '250 g de plaques de lasagnes', '500 g de bœuf haché', '800 g de tomates pelées',
     '1 oignon', '2 carottes', '50 cl de lait', '50 g de beurre', '50 g de farine',
@@ -83,7 +89,7 @@ export const LIBRARY = [
     'Laisser épaissir 5 min à feu moyen sans cesser de fouetter, jusqu’à ce que la béchamel nappe la cuillère. Saler, poivrer, râper un peu de muscade.',
     'Monter dans un plat : une louche de bolognaise au fond (pour que les pâtes ne collent pas), puis plaques, bolognaise, béchamel, et ainsi de suite. Finir par de la béchamel — jamais par des pâtes nues, elles sécheraient.',
     'Couvrir de gruyère et enfourner 35 min à 180 °C. Laisser reposer 10 min avant de couper : les parts se tiennent au lieu de s’affaisser.',
-  ]),
+  ], true),
   R('Chili con carne', '🌶️', ['batch'], 6, 60, [
     '500 g de bœuf haché', '400 g de haricots rouges', '800 g de tomates pelées',
     '2 oignons', '2 poivrons', '2 c. à c. de cumin', '1 c. à c. de paprika',
@@ -95,7 +101,7 @@ export const LIBRARY = [
     'Égoutter et rincer les haricots rouges, puis les ajouter. Poursuivre 10 min seulement : plus longtemps, ils se défont en purée.',
     'Goûter et ajuster — une pointe de piment si on l’aime relevé, un carré de chocolat noir pour arrondir si la tomate est acide.',
     'Laisser reposer 10 min hors du feu avant de servir : le chili est toujours meilleur quand il a attendu un peu. Servir avec du riz ou des tortillas.',
-  ]),
+  ], true),
   R('Parmentier de canard', '🥔', ['batch'], 4, 60, [
     '2 cuisses de canard confites', '1 kg de pommes de terre', '20 cl de lait',
     '50 g de beurre', '1 oignon', '60 g de comté râpé',
@@ -107,7 +113,7 @@ export const LIBRARY = [
     'Les égoutter et les laisser s’évaporer 1 min sur le feu éteint, puis les écraser au presse-purée. Jamais au mixeur — les pommes de terre deviendraient élastiques.',
     'Incorporer le beurre en morceaux puis le lait chaud petit à petit, jusqu’à la consistance voulue. Saler, muscader.',
     'Étaler le canard dans un plat, couvrir de purée, rayer la surface à la fourchette (les crêtes dorent mieux), parsemer de comté et gratiner 25 min à 200 °C.',
-  ]),
+  ], true),
   R('Bœuf aux carottes', '🥕', ['batch'], 6, 180, [
     '1,2 kg de paleron de bœuf', '1 kg de carottes', '2 oignons', '20 cl de vin blanc',
     '50 cl de bouillon de bœuf', '2 gousses d’ail', '1 c. à s. de farine', 'thym',
@@ -119,7 +125,7 @@ export const LIBRARY = [
     'Ajouter le bouillon, l’ail écrasé et le thym. Porter à frémissement.',
     'Couvrir et laisser mijoter 2 h à tout petit feu, en remuant de temps en temps.',
     'Ajouter les carottes en gros tronçons et poursuivre 40 min : ajoutées plus tôt, elles finiraient en bouillie. Elles doivent être fondantes mais entières. Rectifier l’assaisonnement.',
-  ]),
+  ], true),
   R('Osso-buco de veau', '🍋', ['batch'], 4, 120, [
     '4 tranches de jarret de veau', '3 carottes', '2 oignons', '20 cl de vin blanc',
     '400 g de tomates pelées', '1 citron', '2 gousses d’ail', 'persil', '2 c. à s. de farine',
@@ -131,7 +137,7 @@ export const LIBRARY = [
     'Ajouter les tomates concassées et remettre les tranches de veau à plat, en une seule couche. Mouiller à mi-hauteur avec de l’eau.',
     'Couvrir et laisser mijoter 1 h 30 à feu très doux. La viande est prête quand elle se détache de l’os sans résistance.',
     'Juste avant de servir, mélanger le zeste du citron, l’ail et le persil hachés très fin, et en parsemer le plat. Cette gremolata crue, ajoutée hors du feu, réveille tout le mijoté.',
-  ]),
+  ], true),
   R('Daube provençale', '🫒', ['batch'], 6, 200, [
     '1,2 kg de bœuf à braiser', '75 cl de vin rouge', '200 g de lardons', '4 carottes',
     '2 oignons', '150 g d’olives noires', '1 orange', '3 gousses d’ail', 'thym',
@@ -143,7 +149,7 @@ export const LIBRARY = [
     'Remettre viande et lardons, verser la marinade filtrée, ajouter un large zeste d’orange et un bouquet garni. Le liquide doit affleurer la viande.',
     'Couvrir et laisser mijoter 3 h à feu minimal — ou au four à 150 °C, encore plus régulier. La sauce ne doit faire que trembler.',
     'Ajouter les olives 20 min avant la fin. Si la sauce est trop liquide, retirer la viande et la faire réduire à feu vif quelques minutes. Servir avec des pâtes fraîches.',
-  ]),
+  ], true),
   R('Goulash de bœuf au paprika', '🫑', ['batch'], 6, 150, [
     '1,2 kg de bœuf à braiser', '3 oignons', '3 c. à s. de paprika', '2 poivrons',
     '400 g de tomates pelées', '600 g de pommes de terre', '2 gousses d’ail', '1 c. à c. de cumin',
@@ -155,7 +161,7 @@ export const LIBRARY = [
     'Couvrir et laisser mijoter 1 h 30 à feu doux.',
     'Ajouter les poivrons en lanières et les pommes de terre en gros cubes, poursuivre 40 min sans couvrir pour que la sauce épaississe.',
     'La pointe du couteau doit traverser les pommes de terre sans effort. Servir tel quel, c’est un plat complet.',
-  ]),
+  ], true),
   R('Navarin d’agneau aux légumes', '🐑', ['batch'], 6, 120, [
     '1,2 kg d’épaule d’agneau', '600 g de pommes de terre', '4 carottes', '3 navets',
     '200 g de petits pois', '2 oignons', '1 c. à s. de concentré de tomate',
@@ -168,7 +174,7 @@ export const LIBRARY = [
     'Ajouter carottes et navets en gros morceaux, poursuivre 20 min.',
     'Ajouter les pommes de terre et cuire encore 25 min, à découvert si la sauce est trop liquide.',
     'Les petits pois seulement 5 min avant la fin, pour qu’ils restent verts et fermes. Rectifier sel et poivre.',
-  ]),
+  ], true),
   R('Sauté de porc aux champignons', '🍄', ['batch'], 4, 60, [
     '800 g d’échine de porc', '400 g de champignons de Paris', '2 oignons',
     '20 cl de crème liquide', '15 cl de vin blanc', '1 c. à s. de moutarde', '1 c. à s. de farine',
@@ -180,7 +186,7 @@ export const LIBRARY = [
     'Ajouter de l’eau à mi-hauteur, couvrir et laisser mijoter 35 min à feu doux.',
     'Poêler les champignons en lamelles à part, à feu vif, jusqu’à ce qu’ils soient dorés et aient rendu toute leur eau. Les ajouter au porc.',
     'Hors du feu, incorporer la crème et la moutarde. Réchauffer sans bouillir — la moutarde perd son mordant si on la fait bouillir. Servir avec des pâtes ou du riz.',
-  ]),
+  ], true),
   R('Boulettes de bœuf à la tomate', '🧆', ['batch'], 4, 45, [
     '600 g de bœuf haché', '60 g de chapelure', '1 œuf', '1 oignon',
     '800 g de tomates pelées', '2 gousses d’ail', '40 g de parmesan râpé', 'origan',
@@ -192,7 +198,7 @@ export const LIBRARY = [
     'Dans la même sauteuse, faire revenir le reste d’oignon et l’ail 3 min, ajouter les tomates concassées et l’origan. Saler.',
     'Remettre les boulettes dans la sauce, couvrir et laisser mijoter 20 min à feu doux.',
     'Goûter la sauce : si elle est acide, une pincée de sucre suffit à l’équilibrer. Servir avec des spaghettis.',
-  ]),
+  ], true),
   R('Rôti de porc au lait', '🥛', ['batch'], 6, 105, [
     '1,2 kg de rôti de porc', '75 cl de lait', '4 gousses d’ail', '1 citron',
     '30 g de beurre', 'thym', 'romarin',
@@ -204,7 +210,7 @@ export const LIBRARY = [
     'Le lait va cailler et former des petits grains dorés : c’est normal et c’est le meilleur de la recette, surtout ne pas chercher à le lisser.',
     'Sortir le rôti et le laisser reposer 10 min sous une feuille d’aluminium avant de le trancher — le jus se répartit au lieu de couler dans le plat.',
     'Faire réduire la sauce quelques minutes si besoin, et la verser sur les tranches.',
-  ]),
+  ], true),
   R('Cuisses de poulet miel-moutarde', '🍯', ['batch'], 4, 55, [
     '4 cuisses de poulet', '800 g de pommes de terre', '2 c. à s. de miel',
     '2 c. à s. de moutarde', '2 c. à s. d’huile d’olive', '2 gousses d’ail', 'thym',
@@ -216,7 +222,7 @@ export const LIBRARY = [
     'Enfourner 45 min. À mi-cuisson, retourner les pommes de terre et arroser le poulet avec le jus du plat.',
     'Si la peau n’est pas assez dorée en fin de cuisson, passer 3 min sous le gril en surveillant — le miel brûle vite.',
     'Vérifier la cuisson en piquant la cuisse près de l’os : le jus qui perle doit être clair, pas rosé.',
-  ]),
+  ], true),
   R('Saucisses et purée maison', '🌭', ['batch'], 4, 40, [
     '8 saucisses de Toulouse', '1 kg de pommes de terre', '20 cl de lait',
     '80 g de beurre', 'noix de muscade',
@@ -228,7 +234,7 @@ export const LIBRARY = [
     'Incorporer le beurre froid en morceaux, hors du feu, jusqu’à ce qu’il soit fondu.',
     'Ajouter le lait chaud petit à petit en remuant, jusqu’à la texture voulue. Chaud, il s’incorpore sans faire retomber la purée.',
     'Saler, poivrer, râper un peu de muscade. Servir aussitôt avec les saucisses et leur jus de poêle.',
-  ]),
+  ], true),
   R('Cassoulet express', '🫘', ['batch'], 6, 70, [
     '800 g de haricots blancs', '6 saucisses de Toulouse', '200 g de lardons',
     '2 oignons', '2 c. à s. de concentré de tomate', '3 gousses d’ail',
@@ -241,7 +247,7 @@ export const LIBRARY = [
     'Remettre les saucisses, enfoncées dans les haricots. Saler prudemment : lardons et saucisses salent déjà.',
     'Parsemer de chapelure et enfourner 35 min à 180 °C, sans couvrir.',
     'Casser la croûte dorée à la cuillère et la renfoncer dans le plat à mi-cuisson, puis la laisser se reformer. C’est ce geste qui donne sa texture au cassoulet.',
-  ]),
+  ], true),
   R('Poulet au curry et lait de coco', '🍛', ['batch'], 4, 45, [
     '600 g de filets de poulet', '40 cl de lait de coco', '2 c. à s. de curry',
     '1 oignon', '1 poivron', '20 g de gingembre frais', '2 gousses d’ail', '1 citron',
@@ -253,7 +259,7 @@ export const LIBRARY = [
     'Verser le lait de coco, gratter le fond, et laisser réduire 10 min à feu moyen sans couvrir : la sauce doit napper le dos d’une cuillère.',
     'Remettre le poulet et son jus, poursuivre 5 min à feu doux.',
     'Couper le feu, ajouter un filet de jus de citron et goûter. L’acidité en fin de cuisson réveille le lait de coco, qui sinon reste plat. Servir avec du riz.',
-  ]),
+  ], true),
   R('Curry de pois chiches et épinards', '🥬', ['veggie', 'healthy', 'batch'], 4, 30, [
     '500 g de pois chiches', '300 g d’épinards frais', '40 cl de lait de coco',
     '400 g de tomates pelées', '1 c. à s. de curry', '1 oignon', '2 gousses d’ail',
@@ -266,7 +272,7 @@ export const LIBRARY = [
     'Écraser une louche de pois chiches contre la paroi avec le dos de la cuillère : leur amidon épaissit la sauce sans crème ni farine.',
     'Ajouter les épinards par poignées, en attendant que chacune retombe avant la suivante. Ils cuisent en 2 min.',
     'Saler, poivrer, finir d’un filet de citron. Servir avec du riz ou des naans.',
-  ]),
+  ], true),
   R('Couscous poulet-merguez', '🍲', ['batch'], 6, 75, [
     '4 cuisses de poulet', '6 merguez', '400 g de semoule', '4 carottes',
     '3 courgettes', '3 navets', '400 g de pois chiches', '2 oignons',
@@ -279,7 +285,7 @@ export const LIBRARY = [
     'Griller les merguez à part, à la poêle ou au four : cuites dans le bouillon, elles le rendraient gras et rouge.',
     'Verser la semoule dans un grand plat, saler, arroser d’un filet d’huile et mélanger du bout des doigts pour enrober chaque grain.',
     'Couvrir d’un volume de bouillon chaud égal au volume de semoule, laisser gonfler 5 min à couvert, puis égrener à la fourchette. Servir tout séparément, chacun se sert.',
-  ]),
+  ], true),
 
   /* ------------------------------------------------------------- gratins */
   R('Gratin dauphinois', '🥔', ['batch', 'veggie'], 6, 75, [
@@ -293,7 +299,7 @@ export const LIBRARY = [
     'Verser le tout dans le plat et égaliser la surface en tassant à la cuillère, pour que les pommes de terre soient recouvertes de liquide.',
     'Enfourner 1 h. Si le dessus dore trop vite, couvrir d’une feuille d’aluminium.',
     'La lame d’un couteau doit s’enfoncer sans aucune résistance. Laisser reposer 10 min avant de servir — un gratin trop chaud coule dans l’assiette.',
-  ]),
+  ], true),
   R('Gratin de courgettes', '🥒', ['veggie'], 4, 50, [
     '4 courgettes', '20 cl de crème liquide', '2 œufs', '80 g de gruyère râpé',
     '1 oignon', '1 gousse d’ail',
@@ -305,7 +311,7 @@ export const LIBRARY = [
     'Mélanger aux courgettes refroidies 5 min — versé sur des légumes brûlants, l’œuf coagulerait aussitôt en grumeaux.',
     'Verser dans un plat beurré, parsemer du reste de gruyère.',
     'Enfourner 30 min à 180 °C : le gratin doit être pris au centre (un couteau en ressort propre) et doré sur le dessus.',
-  ]),
+  ], true),
   R('Tartiflette', '🧀', ['batch'], 4, 60, [
     '1 kg de pommes de terre', '1 reblochon', '200 g de lardons', '2 oignons',
     '10 cl de vin blanc', '10 cl de crème liquide',
@@ -317,7 +323,7 @@ export const LIBRARY = [
     'Ajouter les rondelles de pommes de terre, remuer délicatement, verser la crème, poivrer. Saler très peu : lardons et reblochon salent déjà beaucoup.',
     'Verser dans un plat. Couper le reblochon en deux dans l’épaisseur et le poser croûte vers le haut : la croûte protège le fromage et l’empêche de se dessécher en gratinant.',
     'Enfourner 30 min à 200 °C, jusqu’à ce que le fromage soit coulant et doré. Servir avec une salade verte, elle n’est pas là pour décorer.',
-  ]),
+  ], true),
   R('Quiche lorraine', '🥧', ['batch'], 6, 55, [
     '1 pâte brisée', '200 g de lardons', '3 œufs', '20 cl de crème liquide',
     '20 cl de lait', '80 g de gruyère râpé', 'noix de muscade',
@@ -329,7 +335,7 @@ export const LIBRARY = [
     'Répartir les lardons et la moitié du gruyère sur le fond précuit, verser l’appareil, finir par le reste de gruyère.',
     'Enfourner 35 min. La quiche est cuite quand le centre ne tremble plus qu’à peine : elle finit de prendre en refroidissant.',
     'Attendre 10 min avant de couper, les parts se tiendront.',
-  ]),
+  ], true),
   R('Gratin de pâtes au thon', '🐟', ['rapide', 'batch'], 4, 35, [
     '300 g de pâtes', '2 boîtes de thon', '400 g de tomates pelées', '1 oignon',
     '100 g de gruyère râpé', '20 cl de crème liquide',
@@ -341,7 +347,7 @@ export const LIBRARY = [
     'Mélanger les pâtes égouttées à la sauce, en gardant une louche d’eau de cuisson sous la main si l’ensemble paraît sec.',
     'Verser dans un plat, couvrir de gruyère.',
     'Enfourner 20 min à 200 °C, jusqu’à ce que le dessus soit doré et que la sauce bouillonne sur les bords.',
-  ]),
+  ], true),
   R('Hachis parmentier', '🥔', ['batch'], 6, 70, [
     '700 g de bœuf haché', '1,2 kg de pommes de terre', '2 oignons', '25 cl de lait',
     '70 g de beurre', '100 g de gruyère râpé', '1 c. à s. de concentré de tomate',
@@ -354,7 +360,7 @@ export const LIBRARY = [
     'Égoutter les pommes de terre, les laisser s’assécher 1 min sur le feu éteint, puis les écraser au presse-purée. Incorporer le beurre puis le lait chaud.',
     'Étaler la viande au fond d’un plat en tassant, couvrir de purée et lisser. Rayer la surface à la fourchette : les crêtes gratinent et donnent le croustillant.',
     'Parsemer de gruyère et enfourner 25 min à 200 °C, jusqu’à ce que le dessus soit bien doré.',
-  ]),
+  ], true),
   R('Moussaka', '🍆', ['batch'], 6, 90, [
     '3 aubergines', '600 g d’agneau haché', '800 g de tomates pelées', '2 oignons',
     '50 cl de lait', '50 g de beurre', '50 g de farine', '100 g de gruyère râpé',
@@ -367,7 +373,7 @@ export const LIBRARY = [
     'Préparer la béchamel : beurre fondu, farine 2 min, lait froid versé d’un coup en fouettant, puis 5 min d’épaississement. Saler, muscader.',
     'Monter dans un plat : aubergines, viande, aubergines, puis la béchamel sur le dessus. Parsemer de gruyère.',
     'Enfourner 35 min à 180 °C. Laisser reposer 15 min avant de servir — c’est long, mais c’est ce qui permet de servir des parts nettes.',
-  ]),
+  ], true),
   R('Gratin de chou-fleur', '🥦', ['veggie', 'batch'], 4, 50, [
     '1 chou-fleur', '50 cl de lait', '50 g de beurre', '50 g de farine',
     '120 g de gruyère râpé', 'noix de muscade',
@@ -379,7 +385,7 @@ export const LIBRARY = [
     'Laisser épaissir 5 min à feu moyen en fouettant. Saler, poivrer, râper de la muscade, puis incorporer les deux tiers du gruyère hors du feu.',
     'Disposer les bouquets dans un plat, napper de béchamel en remuant pour qu’elle descende partout, et parsemer du reste de fromage.',
     'Enfourner 25 min à 200 °C. Finir 2 min sous le gril si on veut une croûte plus marquée.',
-  ]),
+  ], true),
   R('Lasagnes aux légumes', '🍆', ['veggie', 'batch'], 6, 85, [
     '250 g de plaques de lasagnes', '2 courgettes', '1 aubergine', '2 poivrons',
     '800 g de tomates pelées', '250 g de ricotta', '50 cl de lait', '50 g de beurre',
@@ -392,7 +398,7 @@ export const LIBRARY = [
     'Mélanger les légumes rôtis à la sauce tomate, puis incorporer la ricotta en gros morceaux sans trop mélanger : elle doit rester en poches fondantes.',
     'Monter : un fond de sauce, puis plaques, garniture, béchamel, en répétant. Finir par de la béchamel et le gruyère.',
     'Enfourner 35 min à 180 °C, puis laisser reposer 10 min avant de couper.',
-  ]),
+  ], true),
   R('Quiche saumon-épinards', '🐟', ['batch'], 6, 55, [
     '1 pâte brisée', '200 g de saumon fumé', '300 g d’épinards frais', '3 œufs',
     '20 cl de crème liquide', '15 cl de lait', '1 citron', 'aneth',
@@ -404,7 +410,7 @@ export const LIBRARY = [
     'Battre les œufs avec la crème et le lait, poivrer, saler très peu : le saumon fumé est déjà salé.',
     'Répartir les épinards sur le fond précuit, parsemer de saumon coupé en lanières, verser l’appareil.',
     'Enfourner 32 min, jusqu’à ce que le centre soit à peine tremblant. Servir tiède, avec un trait de citron.',
-  ]),
+  ], true),
   R('Tarte à la tomate et à la moutarde', '🍅', ['veggie', 'rapide'], 4, 40, [
     '1 pâte brisée', '6 tomates', '2 c. à s. de moutarde', '100 g de gruyère râpé',
     '1 c. à s. d’huile d’olive', 'thym',
@@ -416,7 +422,7 @@ export const LIBRARY = [
     'Éponger les tomates et les disposer en rosace, bien serrées — elles réduisent beaucoup.',
     'Arroser d’un filet d’huile d’olive, parsemer de thym, de poivre et du reste de gruyère.',
     'Enfourner 30 min, jusqu’à ce que les bords de la pâte soient dorés et les tomates légèrement confites.',
-  ]),
+  ], false),
   R('Endives au jambon', '🥬', ['batch'], 4, 55, [
     '8 endives', '8 tranches de jambon', '50 cl de lait', '50 g de beurre',
     '50 g de farine', '100 g de gruyère râpé', 'noix de muscade',
@@ -428,7 +434,7 @@ export const LIBRARY = [
     'Enrouler chaque endive dans une tranche de jambon et les ranger côte à côte dans un plat beurré.',
     'Napper de béchamel, couvrir de gruyère.',
     'Enfourner 25 min à 200 °C, jusqu’à ce que le dessus soit doré et bouillonnant.',
-  ]),
+  ], true),
   R('Gratin de butternut au comté', '🎃', ['veggie', 'batch'], 4, 55, [
     '1 courge butternut', '20 cl de crème liquide', '100 g de comté râpé',
     '1 oignon', '2 gousses d’ail', 'noix de muscade', 'thym',
@@ -440,7 +446,7 @@ export const LIBRARY = [
     'Verser dans un plat, répartir la crème, parsemer de comté.',
     'Enfourner 35 min, jusqu’à ce que la pointe du couteau traverse la courge sans effort.',
     'Si le gratin colore trop vite, le couvrir d’aluminium et retirer la feuille les 10 dernières minutes.',
-  ]),
+  ], true),
   R('Pommes de terre farcies au four', '🥔', ['batch'], 4, 70, [
     '4 grosses pommes de terre', '150 g de lardons', '20 cl de crème fraîche',
     '100 g de comté râpé', '1 oignon', 'ciboulette',
@@ -452,7 +458,7 @@ export const LIBRARY = [
     'Écraser la chair à la fourchette avec la crème, la moitié du comté, les lardons, la ciboulette ciselée, du poivre.',
     'Remplir généreusement les pommes de terre, en formant un dôme, et couvrir du reste de comté.',
     'Repasser 15 min au four, puis 2 min sous le gril pour la croûte.',
-  ]),
+  ], true),
 
   /* -------------------------------------------------------------- rapide */
   R('Pâtes au pesto', '🌿', ['rapide', 'veggie'], 2, 15, [
@@ -466,7 +472,7 @@ export const LIBRARY = [
     'Hors du feu, détendre le pesto avec deux cuillerées de cette eau dans le fond de la casserole : chauffé directement, le pesto perd son vert et son parfum.',
     'Ajouter les pâtes égouttées et mélanger vivement, en ajoutant de l’eau de cuisson jusqu’à ce que la sauce nappe sans coller.',
     'Ajouter les tomates cerises coupées en deux, les pignons et le parmesan. Poivrer et servir immédiatement.',
-  ]),
+  ], false),
   R('Gnocchis à la crème et au jambon', '🥔', ['rapide'], 2, 20, [
     '500 g de gnocchis', '20 cl de crème liquide', '2 tranches de jambon',
     '60 g de parmesan râpé', '1 échalote',
@@ -478,7 +484,7 @@ export const LIBRARY = [
     'Verser la crème et laisser épaissir 3 min à petits bouillons.',
     'Ajouter le jambon coupé en lanières hors du feu : il ne doit que réchauffer, cuit il devient caoutchouteux.',
     'Parmesan râpé, poivre du moulin généreux, et servir tout de suite.',
-  ]),
+  ], false),
   R('Croque-monsieur', '🥪', ['rapide'], 2, 15, [
     '4 tranches de pain de mie', '2 tranches de jambon', '80 g de gruyère râpé',
     '20 cl de lait', '20 g de beurre', '20 g de farine',
@@ -490,7 +496,7 @@ export const LIBRARY = [
     'Tartiner les quatre tranches de béchamel sur une face. Sur deux d’entre elles, poser le jambon et un peu de gruyère, puis refermer, face béchamel vers l’intérieur.',
     'Étaler le reste de béchamel sur le dessus et couvrir du gruyère restant.',
     'Enfourner 10 min, puis 2 min sous le gril pour que le dessus soit bien doré et bouillonnant.',
-  ]),
+  ], false),
   R('Riz cantonais', '🍚', ['rapide'], 4, 25, [
     '300 g de riz', '2 œufs', '150 g de jambon', '150 g de petits pois',
     '2 c. à s. de sauce soja', '1 oignon',
@@ -502,7 +508,7 @@ export const LIBRARY = [
     'Ajouter les petits pois, puis le riz. Étaler le riz sur toute la surface et le laisser 1 min sans remuer avant de le sauter : c’est ce contact avec le métal brûlant qui donne le goût.',
     'Sauter 3 min en remuant vivement, en décollant bien le fond.',
     'Verser la sauce soja sur les parois chaudes du wok plutôt que sur le riz — elle caramélise au contact du métal — remettre l’omelette, mélanger et servir.',
-  ]),
+  ], true),
   R('Wok de nouilles aux légumes', '🍜', ['rapide', 'veggie'], 2, 20, [
     '200 g de nouilles', '1 carotte', '1 poivron', '150 g de brocoli',
     '3 c. à s. de sauce soja', '1 gousse d’ail', '20 g de gingembre frais',
@@ -514,7 +520,7 @@ export const LIBRARY = [
     'Ajouter le poivron 2 min, puis l’ail et le gingembre râpés 30 secondes seulement : ils brûlent très vite et deviennent amers.',
     'Ajouter les nouilles et la sauce soja, sauter 2 min en mélangeant.',
     'Goûter : ajuster avec un trait de soja ou un filet de citron. Servir immédiatement, les légumes doivent rester croquants.',
-  ]),
+  ], false),
   R('Œufs cocotte', '🥚', ['rapide', 'veggie'], 2, 20, [
     '4 œufs', '10 cl de crème liquide', '100 g d’épinards frais',
     '40 g de comté râpé', '10 g de beurre',
@@ -526,7 +532,7 @@ export const LIBRARY = [
     'Napper d’une cuillerée de crème et parsemer de comté. Saler le blanc, pas le jaune : le sel sur le jaune le marque de petits points.',
     'Poser les ramequins dans un plat, verser de l’eau bouillante jusqu’à mi-hauteur, et enfourner 12 min.',
     'Le blanc doit être pris et le jaune encore coulant. Vérifier à 10 min : deux minutes de trop et le jaune est cuit.',
-  ]),
+  ], false),
   R('Salade de chèvre chaud', '🧀', ['rapide', 'healthy'], 2, 15, [
     '1 salade', '1 bûche de chèvre', '4 tranches de pain', '2 c. à s. de miel',
     '50 g de noix', '3 c. à s. d’huile d’olive', '1 c. à s. de vinaigre balsamique',
@@ -538,7 +544,7 @@ export const LIBRARY = [
     'Pendant ce temps, préparer la vinaigrette : émulsionner le vinaigre avec du sel (il ne se dissout que dans le vinaigre, pas dans l’huile), puis ajouter l’huile en fouettant.',
     'Concasser grossièrement les noix et les faire griller 2 min à sec.',
     'Assaisonner la salade au dernier moment, dresser et poser les toasts encore chauds dessus.',
-  ]),
+  ], false),
   R('Poêlée de gambas à l’ail', '🍤', ['rapide'], 2, 15, [
     '300 g de gambas', '3 gousses d’ail', '1 citron', '3 c. à s. d’huile d’olive',
     'persil', 'piment d’Espelette',
@@ -550,7 +556,7 @@ export const LIBRARY = [
     'Les retourner, ajouter l’ail haché et laisser 1 min seulement — l’ail brûle en quelques secondes dans une poêle brûlante.',
     'Couper le feu, déglacer avec le jus du citron, ajouter le persil ciselé et le piment.',
     'Servir aussitôt avec du pain pour saucer. Une gambas trop cuite devient ferme : dès qu’elle est opaque, elle est prête.',
-  ]),
+  ], false),
   R('Papillote de cabillaud', '🐟', ['healthy', 'rapide'], 2, 25, [
     '2 dos de cabillaud', '1 courgette', '1 carotte', '1 citron',
     '1 c. à s. d’huile d’olive', 'aneth',
@@ -562,7 +568,7 @@ export const LIBRARY = [
     'Replier le papier en soudant bien les bords, en laissant du volume à l’intérieur : c’est la vapeur emprisonnée qui cuit, la papillote doit pouvoir gonfler.',
     'Enfourner 18 min. La papillote doit être gonflée et dorée.',
     'Ouvrir à table, le parfum qui s’échappe fait partie du plat. La chair doit se détacher en lamelles nacrées ; si elle résiste, refermer 3 min.',
-  ]),
+  ], false),
   R('Fish and chips maison', '🐟', ['rapide'], 2, 35, [
     '2 filets de colin', '600 g de pommes de terre', '100 g de farine',
     '15 cl de bière', '1 œuf', 'huile de tournesol',
@@ -574,7 +580,7 @@ export const LIBRARY = [
     'Sécher les filets de poisson, les fariner légèrement puis les tremper dans la pâte en laissant l’excédent s’écouler.',
     'Les plonger dans l’huile en les tenant quelques secondes avant de lâcher : ils ne colleront pas au fond. Frire 5 min jusqu’à ce que la croûte soit dorée et bruyante.',
     'Égoutter sur une grille plutôt que sur du papier : posée à plat, la friture ramollit par-dessous. Saler aussitôt.',
-  ]),
+  ], false),
   R('Burger maison', '🍔', ['rapide'], 4, 30, [
     '4 pains burger', '4 steaks hachés', '4 tranches de cheddar', '1 oignon',
     '1 salade', '2 tomates', '2 c. à s. de mayonnaise', '2 c. à s. de ketchup',
@@ -586,7 +592,7 @@ export const LIBRARY = [
     'Cuire 3 min sans y toucher, retourner, poser le cheddar dessus et couvrir 2 min : la vapeur fait fondre le fromage pendant que la seconde face cuit.',
     'Laisser reposer la viande 2 min pendant le montage.',
     'Monter : pain, sauce, salade, steak au fromage, tomate, oignon, sauce, chapeau. La salade sous le steak protège le pain du jus.',
-  ]),
+  ], false),
   R('Pâtes à l’ail et à l’huile d’olive', '🧄', ['rapide', 'veggie'], 2, 15, [
     '200 g de spaghettis', '4 gousses d’ail', '6 c. à s. d’huile d’olive',
     '1 piment', 'persil', '40 g de parmesan râpé',
@@ -598,7 +604,7 @@ export const LIBRARY = [
     'Prélever une grande louche d’eau de cuisson, puis égoutter les pâtes 1 min avant la fin du temps indiqué.',
     'Les verser dans la poêle avec un peu d’eau de cuisson et les faire sauter 1 min à feu vif : l’amidon de l’eau et l’huile s’émulsionnent et forment une sauce crémeuse sans aucune crème.',
     'Ajouter le persil, le parmesan, poivrer et servir immédiatement.',
-  ]),
+  ], false),
   R('One pot pasta tomates-mozzarella', '🍅', ['rapide', 'veggie'], 2, 20, [
     '200 g de spaghettis', '300 g de tomates cerises', '125 g de mozzarella',
     '2 gousses d’ail', '50 cl de bouillon de légumes', 'basilic', '2 c. à s. d’huile d’olive',
@@ -610,7 +616,7 @@ export const LIBRARY = [
     'Le liquide s’évapore et l’amidon libéré par les pâtes l’épaissit : à la fin, il ne doit plus rester qu’une sauce qui nappe.',
     'Couper le feu, ajouter la mozzarella déchirée à la main et couvrir 2 min, le temps qu’elle file.',
     'Basilic ciselé par-dessus et servir dans la sauteuse.',
-  ]),
+  ], false),
   R('Pâtes courgettes et ricotta', '🥒', ['rapide', 'veggie'], 2, 20, [
     '200 g de pâtes', '2 courgettes', '150 g de ricotta', '1 citron',
     '40 g de parmesan râpé', 'basilic', '2 c. à s. d’huile d’olive',
@@ -622,7 +628,7 @@ export const LIBRARY = [
     'Ajouter deux cuillerées d’eau de cuisson à la ricotta et fouetter : elle devient une crème lisse au lieu d’un bloc granuleux.',
     'Égoutter les pâtes, les mélanger aux courgettes puis à la ricotta détendue, hors du feu.',
     'Parmesan, basilic ciselé, un dernier tour de moulin et servir.',
-  ]),
+  ], false),
   R('Œufs brouillés crémeux', '🥚', ['rapide', 'veggie'], 2, 10, [
     '6 œufs', '20 g de beurre', '3 c. à s. de crème liquide', 'ciboulette',
     '4 tranches de pain',
@@ -634,7 +640,7 @@ export const LIBRARY = [
     'Compter 5 à 6 min. C’est long, et c’est exactement ce qui fait la différence : à feu vif on obtient des œufs secs en morceaux, à feu doux une crème.',
     'Retirer du feu quand les œufs sont encore un peu plus liquides que souhaité — ils continuent de cuire dans la casserole chaude.',
     'Ajouter la crème froide pour stopper net la cuisson, saler, poivrer, ciboulette, et servir sur du pain grillé.',
-  ]),
+  ], false),
   R('Galettes de pommes de terre', '🥔', ['rapide', 'veggie'], 2, 25, [
     '600 g de pommes de terre', '1 oignon', '1 œuf', '2 c. à s. de farine',
     '30 g de beurre', '2 c. à s. d’huile',
@@ -646,7 +652,7 @@ export const LIBRARY = [
     'Déposer des petits tas et les aplatir à la spatule sur 1 cm d’épaisseur, sans les serrer les uns contre les autres.',
     'Cuire 5 min sans y toucher : si on les déplace trop tôt, la croûte ne s’est pas formée et la galette se défait.',
     'Retourner et poursuivre 4 min. Égoutter sur une grille et saler aussitôt. Servir avec de la crème fraîche ou du saumon fumé.',
-  ]),
+  ], false),
   R('Wrap poulet crudités', '🌯', ['rapide', 'healthy'], 2, 15, [
     '4 tortillas', '300 g de filets de poulet', '1 salade', '1 tomate',
     '1/2 concombre', '2 yaourts', '1 c. à c. de curry', '1 citron',
@@ -658,7 +664,7 @@ export const LIBRARY = [
     'Chauffer les tortillas 20 secondes par face dans une poêle sèche : froides elles craquent au pliage, tièdes elles s’enroulent sans casser.',
     'Garnir le tiers inférieur de chaque tortilla seulement, en laissant les bords libres : trop garnie au centre, elle s’ouvre.',
     'Replier les deux côtés vers l’intérieur, puis rouler fermement du bas vers le haut. Couper en deux en biais.',
-  ]),
+  ], false),
   R('Poulet teriyaki', '🍱', ['rapide'], 2, 25, [
     '400 g de filets de poulet', '4 c. à s. de sauce soja', '2 c. à s. de miel',
     '200 g de riz', '20 g de gingembre frais', '1 gousse d’ail', '1 c. à s. de sésame',
@@ -670,7 +676,7 @@ export const LIBRARY = [
     'Baisser le feu à moyen avant de verser la sauce : versée sur un feu vif, elle brûlerait immédiatement à cause du miel.',
     'Laisser réduire 4 min en retournant les morceaux, jusqu’à ce que la sauce devienne sirupeuse et laque le poulet. Elle doit napper, pas rester liquide.',
     'Parsemer de graines de sésame grillées à sec et servir sur le riz, avec le reste de laque.',
-  ]),
+  ], true),
   R('Sauté de bœuf aux oignons', '🥩', ['rapide'], 2, 20, [
     '300 g de bœuf à griller', '3 oignons', '3 c. à s. de sauce soja',
     '1 gousse d’ail', '1 c. à c. de maïzena', '1 c. à s. d’huile',
@@ -682,7 +688,7 @@ export const LIBRARY = [
     'Dans la même poêle, sauter les oignons 6 min : ils doivent dorer sur les bords tout en restant croquants.',
     'Remettre la viande, ajouter le reste de sauce soja et un fond d’eau, mélanger 1 min — la maïzena restante lie la sauce.',
     'Poivrer et servir aussitôt avec du riz.',
-  ]),
+  ], true),
   R('Pad thaï express', '🍜', ['rapide'], 2, 25, [
     '200 g de nouilles de riz', '200 g de crevettes', '2 œufs',
     '3 c. à s. de sauce soja', '50 g de cacahuètes', '1 citron vert',
@@ -695,7 +701,7 @@ export const LIBRARY = [
     'Verser les œufs battus dans le wok, les brouiller grossièrement 30 secondes et les pousser sur le côté.',
     'Ajouter les nouilles égouttées et la sauce, et sauter 3 min en remuant sans arrêt pour que tout s’enrobe.',
     'Remettre les crevettes, ajouter les oignons nouveaux, couper le feu. Servir avec les cacahuètes et un quartier de citron vert à presser à table.',
-  ]),
+  ], false),
   R('Soupe de nouilles au poulet', '🍲', ['rapide', 'healthy'], 2, 25, [
     '200 g de nouilles', '300 g de filets de poulet', '1 l de bouillon de volaille',
     '1 carotte', '20 g de gingembre frais', '2 c. à s. de sauce soja', 'coriandre',
@@ -707,7 +713,7 @@ export const LIBRARY = [
     'Cuire les nouilles à part, dans de l’eau : cuites dans le bouillon, leur amidon le troublerait.',
     'Répartir les nouilles dans les bols, poser le poulet effiloché et les carottes.',
     'Verser le bouillon brûlant par-dessus, ajouter la coriandre ciselée. Goûter et ajuster d’un trait de soja.',
-  ]),
+  ], false),
   R('Tartine avocat et œuf poché', '🥑', ['rapide', 'healthy', 'veggie'], 2, 15, [
     '4 tranches de pain', '2 avocats', '4 œufs', '1 c. à s. de vinaigre',
     '1 citron', 'piment d’Espelette',
@@ -719,7 +725,7 @@ export const LIBRARY = [
     'Écraser les avocats à la fourchette avec le jus du citron, du sel et du poivre, en gardant des morceaux.',
     'Griller les tranches de pain et les tartiner généreusement d’avocat.',
     'Poser un œuf poché sur chaque tartine, saler, poivrer, saupoudrer de piment. Le jaune doit couler quand on le perce.',
-  ]),
+  ], false),
   R('Fajitas de poulet', '🌮', ['rapide'], 4, 30, [
     '8 tortillas', '600 g de filets de poulet', '3 poivrons', '1 oignon rouge',
     '2 c. à c. de paprika', '1 c. à c. de cumin', '1 citron vert',
@@ -732,7 +738,7 @@ export const LIBRARY = [
     'Dans la même poêle, sauter les légumes 6 min à feu vif. Ils doivent noircir légèrement sur les arêtes tout en restant croquants : c’est cette cuisson courte et brutale qui fait la fajita, à feu doux ils rendraient leur eau et deviendraient mous.',
     'Remettre le poulet et son jus, mélanger 1 min, puis couper le feu et arroser du reste de jus de citron vert.',
     'Chauffer les tortillas 20 secondes par face dans une poêle sèche : froides elles craquent au pliage. Servir la poêlée au centre de la table, avec le cheddar râpé et la crème fraîche, chacun garnit et roule la sienne.',
-  ]),
+  ], false),
   R('Quesadillas poulet-cheddar', '🫓', ['rapide'], 2, 15, [
     '4 tortillas', '250 g de filets de poulet', '120 g de cheddar',
     '1 poivron', '1 oignon', '1 c. à c. de paprika',
@@ -744,7 +750,7 @@ export const LIBRARY = [
     'Replier la tortilla en demi-lune et presser avec la spatule.',
     'Cuire 3 min par face, jusqu’à ce que la tortilla soit tachetée de brun et le fromage complètement fondu.',
     'Laisser reposer 1 min avant de couper en parts : coupée brûlante, la garniture s’échappe.',
-  ]),
+  ], false),
   R('Pavé de saumon crème et citron', '🐟', ['rapide'], 2, 20, [
     '2 pavés de saumon', '20 cl de crème liquide', '1 citron', '1 échalote',
     'aneth', '10 g de beurre',
@@ -756,7 +762,7 @@ export const LIBRARY = [
     'Dans la même poêle, faire fondre le beurre et l’échalote ciselée 3 min à feu doux.',
     'Déglacer avec le jus du citron, gratter les sucs, puis verser la crème et laisser réduire 4 min jusqu’à ce qu’elle nappe.',
     'Ajouter l’aneth hors du feu, rectifier sel et poivre, et napper les pavés.',
-  ]),
+  ], false),
   R('Club sandwich', '🥪', ['rapide'], 2, 15, [
     '6 tranches de pain de mie', '200 g de filets de poulet', '4 tranches de bacon',
     '1 salade', '2 tomates', '3 c. à s. de mayonnaise',
@@ -768,7 +774,7 @@ export const LIBRARY = [
     'Monter le premier étage : pain, mayonnaise, salade, poulet. Le deuxième : pain tartiné des deux côtés, bacon, tomate.',
     'Fermer avec la troisième tranche, mayonnaise vers l’intérieur, et presser fermement avec la paume.',
     'Planter deux pics en diagonale avant de couper le sandwich en quatre triangles : sans eux, tout glisse au moment du couteau.',
-  ]),
+  ], false),
 
   /* ------------------------------------------------------------- healthy */
   R('Dahl de lentilles', '🍛', ['veggie', 'healthy', 'batch'], 4, 35, [
@@ -782,7 +788,7 @@ export const LIBRARY = [
     'Verser les lentilles, le lait de coco et 20 cl d’eau. Mélanger et porter à frémissement.',
     'Cuire 20 min à feu doux en remuant régulièrement, surtout vers la fin : les lentilles corail s’écrasent et attachent facilement au fond.',
     'Elles doivent se défaire complètement en une purée onctueuse. Saler, poivrer, finir d’un trait de citron et de coriandre fraîche.',
-  ]),
+  ], true),
   R('Velouté de potiron', '🎃', ['veggie', 'healthy'], 4, 35, [
     '1 kg de potiron', '2 pommes de terre', '1 oignon', '20 cl de crème liquide',
     '1 l de bouillon de légumes', 'noix de muscade',
@@ -794,7 +800,7 @@ export const LIBRARY = [
     'Couvrir de bouillon à hauteur seulement — pas plus, on peut toujours en rajouter mais pas en retirer.',
     'Cuire 25 min à frémissement, jusqu’à ce que la pointe du couteau traverse les morceaux sans résistance.',
     'Mixer longuement, puis ajouter la crème hors du feu. Saler, poivrer, râper de la muscade. Si le velouté est trop épais, détendre avec du bouillon chaud.',
-  ]),
+  ], true),
   R('Soupe à l’oignon gratinée', '🧅', ['veggie'], 4, 45, [
     '6 oignons', '1 l de bouillon de bœuf', '4 tranches de pain', '100 g de gruyère râpé',
     '30 g de beurre', '10 cl de vin blanc',
@@ -806,7 +812,7 @@ export const LIBRARY = [
     'Verser le bouillon chaud, saler, poivrer, et laisser mijoter 15 min à couvert.',
     'Griller les tranches de pain. Répartir la soupe dans des bols allant au four, poser une tranche de pain dessus — elle doit flotter — et couvrir généreusement de gruyère.',
     'Passer 5 min sous le gril, jusqu’à ce que le fromage soit doré et forme une croûte. Servir brûlant.',
-  ]),
+  ], true),
   R('Soupe miso express', '🍜', ['healthy', 'rapide'], 2, 15, [
     '2 c. à s. de miso', '200 g de tofu', '1 l d’eau', '2 c. à s. de sauce soja',
     '100 g de champignons', '2 oignons nouveaux',
@@ -818,7 +824,7 @@ export const LIBRARY = [
     'Verser ce mélange dans la casserole hors du feu. Le miso est un produit fermenté vivant : porté à ébullition, il perd son parfum et devient plat.',
     'Mélanger délicatement sans casser le tofu.',
     'Ajouter les oignons nouveaux émincés en biais et servir immédiatement, sans réchauffer.',
-  ]),
+  ], false),
   R('Salade niçoise', '🥗', ['healthy', 'rapide'], 2, 20, [
     '2 boîtes de thon', '3 œufs', '4 tomates', '150 g de haricots verts',
     '50 g d’olives noires', '1 salade', '3 c. à s. d’huile d’olive',
@@ -830,7 +836,7 @@ export const LIBRARY = [
     'Préparer la vinaigrette en dissolvant d’abord le sel dans le vinaigre, puis en montant à l’huile d’olive.',
     'Dresser la salade lavée et bien essorée au fond du plat, puis disposer les éléments par zones plutôt que de tout mélanger.',
     'Ajouter le thon égoutté, les œufs coupés en quartiers, les olives, et assaisonner au dernier moment.',
-  ]),
+  ], false),
   R('Taboulé libanais', '🥗', ['healthy', 'veggie', 'rapide'], 4, 20, [
     '100 g de boulgour', '3 tomates', '2 bottes de persil', '1 botte de menthe',
     '2 citrons', '5 c. à s. d’huile d’olive', '2 oignons nouveaux',
@@ -842,7 +848,7 @@ export const LIBRARY = [
     'Couper les tomates en tout petits dés, les épépiner et les laisser s’égoutter.',
     'Mélanger le boulgour, les herbes, les tomates et les oignons nouveaux émincés.',
     'Assaisonner au dernier moment avec le jus des citrons, l’huile d’olive, du sel et du poivre : assaisonné à l’avance, le taboulé rend son eau et retombe.',
-  ]),
+  ], false),
   R('Ratatouille', '🍆', ['veggie', 'healthy', 'batch'], 4, 50, [
     '2 courgettes', '1 aubergine', '2 poivrons', '4 tomates', '2 oignons',
     '3 gousses d’ail', '5 c. à s. d’huile d’olive', 'thym',
@@ -854,7 +860,7 @@ export const LIBRARY = [
     'Faire tomber les tomates concassées 10 min à part, avec l’ail et le thym, jusqu’à ce qu’elles forment une sauce courte.',
     'Réunir tous les légumes dans la sauce tomate, saler, poivrer.',
     'Laisser mijoter 20 min à couvert et à feu doux, en remuant délicatement. Encore meilleure tiède, ou le lendemain.',
-  ]),
+  ], true),
   R('Tortilla de pommes de terre', '🥔', ['veggie'], 4, 35, [
     '600 g de pommes de terre', '6 œufs', '1 oignon', '10 cl d’huile d’olive',
   ], [
@@ -865,7 +871,7 @@ export const LIBRARY = [
     'Chauffer deux cuillerées de l’huile récupérée dans une poêle de 24 cm, verser le mélange et cuire 6 min à feu doux.',
     'Poser une grande assiette sur la poêle, retourner d’un geste franc et sans hésiter, puis faire glisser la tortilla dans la poêle pour cuire l’autre face 5 min.',
     'Le centre doit rester légèrement baveux. Laisser reposer 5 min avant de couper, et servir tiède.',
-  ]),
+  ], true),
   R('Salade de pois chiches rôtis et feta', '🫒', ['healthy', 'veggie', 'rapide'], 2, 25, [
     '400 g de pois chiches', '150 g de feta', '200 g de tomates cerises',
     '1/2 concombre', '3 c. à s. d’huile d’olive', '1 c. à c. de paprika', '1 citron',
@@ -877,7 +883,7 @@ export const LIBRARY = [
     'Préparer l’assaisonnement : jus de citron, reste d’huile d’olive, sel, poivre.',
     'Mélanger les légumes à l’assaisonnement, puis ajouter les pois chiches encore tièdes.',
     'Émietter la feta par-dessus au dernier moment, sans mélanger : mélangée, elle se délite et trouble la salade.',
-  ]),
+  ], false),
   R('Soupe de légumes d’hiver', '🥕', ['veggie', 'healthy', 'batch'], 6, 45, [
     '3 poireaux', '4 carottes', '3 navets', '500 g de pommes de terre',
     '1 branche de céleri', '1,5 l de bouillon de légumes', '30 g de beurre',
@@ -889,7 +895,7 @@ export const LIBRARY = [
     'Les ajouter, couvrir de bouillon à hauteur, saler légèrement.',
     'Cuire 30 min à frémissement, jusqu’à ce que tous les légumes s’écrasent sous la fourchette.',
     'Servir tel quel en morceaux, ou mixer pour un velouté. Rectifier le sel à la fin, le bouillon a réduit.',
-  ]),
+  ], true),
   R('Velouté de brocoli', '🥦', ['veggie', 'healthy', 'rapide'], 4, 30, [
     '1 brocoli', '2 pommes de terre', '1 oignon', '15 cl de crème liquide',
     '80 cl de bouillon de légumes',
@@ -901,7 +907,7 @@ export const LIBRARY = [
     'Un brocoli trop cuit ou cuit à couvert vire au kaki et prend un goût de chou. Huit minutes suffisent, il doit rester vert vif.',
     'Mixer immédiatement et longuement pour obtenir une texture lisse.',
     'Ajouter la crème hors du feu, saler, poivrer. Servir avec quelques éclats d’amandes grillées si on en a.',
-  ]),
+  ], true),
   R('Salade de quinoa, concombre et feta', '🥗', ['healthy', 'veggie', 'rapide'], 2, 20, [
     '150 g de quinoa', '1 concombre', '200 g de tomates cerises', '120 g de feta',
     'menthe', '1 citron', '3 c. à s. d’huile d’olive',
@@ -913,7 +919,7 @@ export const LIBRARY = [
     'Couper le concombre en dés et les tomates cerises en deux.',
     'Préparer l’assaisonnement : jus de citron, huile d’olive, sel, poivre, menthe ciselée.',
     'Mélanger le quinoa froid aux légumes et à l’assaisonnement, puis émietter la feta sur le dessus.',
-  ]),
+  ], false),
   R('Poke bowl au saumon', '🍲', ['healthy', 'rapide'], 2, 25, [
     '200 g de riz', '250 g de saumon', '1 avocat', '1/2 concombre',
     '3 c. à s. de sauce soja', '1 c. à s. de sésame', '1 mangue', '1 citron vert',
@@ -925,7 +931,7 @@ export const LIBRARY = [
     'Couper l’avocat, le concombre et la mangue en dés réguliers.',
     'Dresser le riz froid au fond des bols, puis disposer chaque ingrédient en secteurs séparés plutôt que mélangés.',
     'Arroser du reste de marinade, parsemer de sésame grillé et servir aussitôt.',
-  ]),
+  ], false),
   R('Légumes rôtis au four', '🫑', ['veggie', 'healthy', 'batch'], 4, 45, [
     '2 courgettes', '1 aubergine', '2 poivrons', '2 oignons rouges',
     '500 g de pommes de terre', '4 c. à s. d’huile d’olive', 'thym', '3 gousses d’ail',
@@ -937,7 +943,7 @@ export const LIBRARY = [
     'Enfourner 25 min sans y toucher.',
     'Ajouter les gousses d’ail en chemise, remuer, et poursuivre 15 min jusqu’à ce que les bords soient dorés et croustillants.',
     'Saler à la sortie et servir chaud ou tiède. Se gardent trois jours et se réchauffent très bien.',
-  ]),
+  ], true),
   R('Salade de lentilles, chèvre et noix', '🥗', ['healthy', 'veggie'], 2, 30, [
     '200 g de lentilles vertes', '100 g de chèvre', '50 g de noix', '1 échalote',
     '1 c. à c. de moutarde', '1 c. à s. de vinaigre', '3 c. à s. d’huile d’olive', 'persil',
@@ -949,7 +955,7 @@ export const LIBRARY = [
     'Préparer la vinaigrette : moutarde, vinaigre, sel, poivre, puis huile d’olive en fouettant pour émulsionner.',
     'Mélanger les lentilles encore tièdes à la vinaigrette et à l’échalote ciselée, et laisser reposer 10 min.',
     'Ajouter le chèvre émietté, les noix concassées et le persil au moment de servir.',
-  ]),
+  ], false),
   R('Curry de légumes au lait de coco', '🥥', ['veggie', 'healthy', 'batch'], 4, 40, [
     '1 chou-fleur', '3 carottes', '400 g de pois chiches', '40 cl de lait de coco',
     '200 g d’épinards frais', '1 c. à s. de curry', '1 oignon', '2 gousses d’ail',
@@ -961,7 +967,7 @@ export const LIBRARY = [
     'Verser le lait de coco et 15 cl d’eau, saler. Porter à frémissement.',
     'Couvrir et laisser cuire 18 min, jusqu’à ce que le chou-fleur soit tendre sans se défaire.',
     'Ajouter les pois chiches égouttés puis les épinards par poignées, et poursuivre 3 min. Finir d’un trait de citron.',
-  ]),
+  ], true),
   R('Courgettes farcies', '🥒', ['batch'], 4, 60, [
     '4 grosses courgettes', '500 g de bœuf haché', '1 oignon', '100 g de riz',
     '400 g de tomates pelées', '80 g de gruyère râpé', '2 gousses d’ail',
@@ -973,7 +979,7 @@ export const LIBRARY = [
     'Ajouter le riz cru et 10 cl d’eau : il cuira au four en absorbant les jus de la farce, qu’il empêche du même coup de couler.',
     'Étaler le reste de tomates au fond du plat, y poser les barquettes et les garnir généreusement.',
     'Couvrir d’aluminium et enfourner 35 min, puis découvrir, parsemer de gruyère et poursuivre 15 min pour gratiner.',
-  ]),
+  ], true),
 
   /* -------------------------------------------------------------- sauces */
   R('Sauce bolognaise', '🥫', ['sauces', 'batch'], 6, 90, [
@@ -987,7 +993,7 @@ export const LIBRARY = [
     'Ajouter les tomates concassées, saler, poivrer, et baisser au minimum.',
     'Laisser mijoter 1 h à découvert, en remuant de temps en temps. La sauce doit à peine faire des bulles paresseuses.',
     'Elle est prête quand l’huile remonte en surface et que la sauce ne rend plus d’eau. Goûter : une pincée de sucre corrige une tomate acide.',
-  ]),
+  ], true),
   R('Sauce curry coco', '🥥', ['sauces', 'rapide'], 4, 15, [
     '40 cl de lait de coco', '1 c. à s. de curry', '1 oignon', '1 gousse d’ail',
     '1 c. à s. d’huile', '1 citron',
@@ -999,7 +1005,7 @@ export const LIBRARY = [
     'Verser le lait de coco, mélanger en grattant le fond.',
     'Laisser réduire 10 min à feu moyen sans couvrir, jusqu’à ce que la sauce nappe le dos d’une cuillère et qu’un trait tracé au doigt y reste visible.',
     'Hors du feu, saler et ajouter le jus de citron. L’acidité en toute fin réveille le lait de coco, qui sans elle reste doucereux.',
-  ]),
+  ], true),
   R('Sauce au poivre', '🥩', ['sauces', 'rapide'], 4, 15, [
     '20 cl de crème liquide', '2 c. à s. de poivre concassé', '1 échalote',
     '5 cl de cognac', '1 bouillon cube',
@@ -1011,7 +1017,7 @@ export const LIBRARY = [
     'Ajouter le bouillon délayé dans 10 cl d’eau et laisser réduire de moitié.',
     'Verser la crème et laisser épaissir 5 min à feu doux sans bouillir.',
     'Goûter avant de saler : le bouillon cube sale déjà. Servir sur une viande qui vient de reposer.',
-  ]),
+  ], false),
   R('Aïoli', '🧄', ['sauces'], 4, 10, [
     '2 jaunes d’œufs', '4 gousses d’ail', '20 cl d’huile de tournesol',
     '1 citron', '1 c. à c. de moutarde',
@@ -1023,7 +1029,7 @@ export const LIBRARY = [
     'Quand le mélange a épaissi et blanchi, continuer en filet plus généreux, toujours en fouettant.',
     'Terminer par le jus de citron, qui détend légèrement et apporte l’acidité.',
     'Si la sauce tranche malgré tout : repartir d’un jaune frais dans un bol propre et y incorporer la sauce ratée petit à petit, elle se rattrape.',
-  ]),
+  ], false),
   R('Sauce blanche yaourt-herbes', '🥣', ['sauces', 'rapide', 'healthy'], 4, 5, [
     '2 yaourts', '1 c. à s. de moutarde', '1 citron', 'ciboulette', 'persil',
   ], [
@@ -1034,7 +1040,7 @@ export const LIBRARY = [
     'Saler, poivrer généreusement et mélanger.',
     'Laisser reposer 15 min au frais : les herbes ont besoin de ce temps pour parfumer le yaourt.',
     'Goûter à nouveau avant de servir, le sel s’estompe en reposant.',
-  ]),
+  ], false),
   R('Sauce aux champignons', '🍄', ['sauces', 'rapide'], 4, 20, [
     '300 g de champignons de Paris', '20 cl de crème liquide', '1 échalote',
     '20 g de beurre', '5 cl de vin blanc', 'persil',
@@ -1046,7 +1052,7 @@ export const LIBRARY = [
     'Ajouter l’échalote ciselée et poursuivre 3 min.',
     'Déglacer au vin blanc, gratter le fond, laisser réduire presque à sec.',
     'Verser la crème et laisser épaissir 5 min à feu doux. Persil, poivre, et servir sur une viande ou des pâtes.',
-  ]),
+  ], true),
   R('Sauce barbecue maison', '🍖', ['sauces', 'batch'], 6, 20, [
     '15 cl de ketchup', '2 c. à s. de miel', '2 c. à s. de vinaigre',
     '1 c. à s. de moutarde', '1 c. à c. de paprika', '1 oignon', '1 gousse d’ail',
@@ -1058,7 +1064,7 @@ export const LIBRARY = [
     'Laisser mijoter 10 min à feu très doux, en remuant souvent : le miel et le ketchup attachent facilement au fond.',
     'Goûter et ajuster l’équilibre : plus de vinaigre si c’est trop sucré, plus de miel si c’est trop acide. C’est tout l’intérêt de la faire soi-même.',
     'Mixer si on la veut parfaitement lisse. Se garde une semaine au frais dans un bocal.',
-  ]),
+  ], true),
   R('Chimichurri', '🌿', ['sauces', 'rapide', 'veggie'], 4, 10, [
     '1 botte de persil', 'coriandre', '3 gousses d’ail', '1 piment',
     '3 c. à s. de vinaigre', '10 cl d’huile d’olive', 'origan',
@@ -1070,7 +1076,7 @@ export const LIBRARY = [
     'Ajouter le vinaigre et une bonne pincée de sel, et laisser 5 min : l’acide adoucit le mordant de l’ail cru.',
     'Verser l’huile d’olive en filet en mélangeant à la fourchette. La sauce ne doit pas être émulsionnée, l’huile et le vinaigre restent séparés.',
     'Laisser reposer 30 min avant de servir. Parfaite sur une viande grillée, des légumes rôtis ou un œuf.',
-  ]),
+  ], false),
   R('Beurre blanc', '🧈', ['sauces'], 4, 15, [
     '3 échalotes', '10 cl de vin blanc', '3 c. à s. de vinaigre',
     '200 g de beurre', '5 cl de crème liquide',
@@ -1082,7 +1088,7 @@ export const LIBRARY = [
     'Baisser le feu au minimum. Incorporer le beurre froid cube par cube, en fouettant sans arrêt et en attendant que chacun soit fondu avant le suivant.',
     'La sauce ne doit jamais bouillir à partir de là : au-delà de 60 °C environ, l’émulsion se casse et le beurre se sépare.',
     'Saler, poivrer, et servir immédiatement. Un beurre blanc ne se réchauffe pas — on le prépare au dernier moment.',
-  ]),
+  ], false),
 
   /* ---------------------------------------------------------------- apéro */
   R('Guacamole', '🥑', ['apero', 'veggie', 'rapide'], 4, 10, [
@@ -1096,7 +1102,7 @@ export const LIBRARY = [
     'Épépiner la tomate et la couper en petits dés, ciseler l’oignon rouge très fin.',
     'Les incorporer délicatement avec la coriandre ciselée, le sel et le piment.',
     'Servir dans l’heure. Pour patienter, filmer au contact, directement sur la surface, pour chasser l’air.',
-  ]),
+  ], false),
   R('Tzatziki', '🥒', ['apero', 'healthy', 'rapide'], 4, 10, [
     '1 concombre', '2 yaourts grecs', '1 gousse d’ail', '1 c. à s. d’huile d’olive',
     'menthe', '1 citron',
@@ -1108,7 +1114,7 @@ export const LIBRARY = [
     'Mélanger le yaourt grec, l’ail, l’huile d’olive et le jus d’un demi-citron.',
     'Incorporer le concombre bien pressé et la menthe ciselée.',
     'Laisser reposer 1 h au frais avant de servir, le temps que l’ail infuse. Rectifier le sel à la sortie.',
-  ]),
+  ], true),
   R('Cake olives-feta', '🧀', ['apero', 'batch'], 6, 50, [
     '200 g de farine', '3 œufs', '10 cl d’huile d’olive', '10 cl de lait',
     '150 g de feta', '100 g d’olives vertes', '1 sachet de levure chimique',
@@ -1120,7 +1126,7 @@ export const LIBRARY = [
     'Couper la feta en cubes et les olives en deux. Les rouler dans une cuillerée de farine avant de les incorporer : ainsi enrobés, ils ne tombent pas au fond du moule.',
     'Les mélanger à la spatule, en trois mouvements.',
     'Enfourner 40 min. La lame d’un couteau plantée au centre doit ressortir sèche. Démouler tiède et servir froid, coupé en cubes.',
-  ]),
+  ], true),
   R('Toasts saumon-fromage frais', '🐟', ['apero', 'rapide'], 4, 10, [
     '8 tranches de pain de mie', '200 g de saumon fumé', '150 g de fromage frais',
     '1 citron', 'aneth',
@@ -1132,7 +1138,7 @@ export const LIBRARY = [
     'Tartiner les toasts d’une couche généreuse — elle doit faire coussin sous le saumon.',
     'Poser le saumon en le pliant légèrement plutôt qu’à plat : les plis accrochent la lumière et le toast paraît plus généreux.',
     'Un trait de jus de citron au dernier moment, puis couper chaque tranche en deux triangles.',
-  ]),
+  ], false),
   R('Caviar d’aubergine', '🍆', ['apero', 'veggie', 'healthy'], 4, 40, [
     '2 aubergines', '2 gousses d’ail', '3 c. à s. d’huile d’olive', '1 citron',
     '1 c. à c. de cumin', 'persil',
@@ -1144,7 +1150,7 @@ export const LIBRARY = [
     'La prélever et la laisser s’égoutter 10 min dans une passoire : les aubergines rendent beaucoup d’eau, qui rendrait le caviar liquide.',
     'L’écraser à la fourchette avec l’ail en purée, le cumin, le jus du citron et l’huile d’olive.',
     'Saler, poivrer, ajouter le persil. Servir tiède ou froid avec du pain grillé.',
-  ]),
+  ], true),
   R('Tapenade d’olives noires', '🫒', ['apero', 'veggie', 'rapide'], 4, 10, [
     '200 g d’olives noires', '2 filets d’anchois', '1 c. à s. de câpres',
     '1 gousse d’ail', '5 cl d’huile d’olive', '1 citron',
@@ -1156,7 +1162,7 @@ export const LIBRARY = [
     'Ajouter l’huile d’olive en filet en continuant par impulsions.',
     'Finir par un trait de jus de citron et beaucoup de poivre.',
     'Ne pas saler avant d’avoir goûté — anchois, câpres et olives apportent déjà beaucoup de sel. Se garde une semaine au frais, couverte d’huile.',
-  ]),
+  ], true),
   R('Falafels de pois chiches', '🧆', ['apero', 'veggie', 'healthy'], 4, 35, [
     '400 g de pois chiches', '1 oignon', '3 gousses d’ail', 'persil',
     'coriandre', '1 c. à c. de cumin', '3 c. à s. de farine', '4 c. à s. d’huile',
@@ -1168,7 +1174,7 @@ export const LIBRARY = [
     'Former des boules de la taille d’une noix, puis les aplatir légèrement pour qu’elles cuisent à cœur.',
     'Les cuire 4 min par face dans une poêle avec de l’huile bien chaude, sans les déplacer avant que la croûte soit formée.',
     'Égoutter sur une grille, saler aussitôt et servir avec une sauce au yaourt.',
-  ]),
+  ], true),
   R('Feuilletés apéritifs', '🥐', ['apero', 'rapide'], 4, 25, [
     '1 pâte feuilletée', '4 saucisses', '2 c. à s. de moutarde', '1 œuf',
     '50 g de gruyère râpé',
@@ -1180,7 +1186,7 @@ export const LIBRARY = [
     'Les couper en tronçons de 3 cm et les poser sur une plaque, bien espacés : le feuilletage gonfle beaucoup et des pièces serrées se collent.',
     'Dorer au jaune d’œuf battu, sans en faire couler sur les tranches : l’œuf sur les côtés colle les feuillets et bloque la levée.',
     'Enfourner 18 min, jusqu’à ce que les feuilletés soient gonflés et bien dorés. Servir tièdes.',
-  ]),
+  ], false),
 
   /* ---------------------------------------------------------------- sucré */
   R('Tiramisu', '🍮', ['sucre'], 6, 30, [
@@ -1194,7 +1200,7 @@ export const LIBRARY = [
     'Les incorporer à la spatule, en soulevant la masse du bas vers le haut plutôt qu’en tournant : on garde ainsi l’air qui fait la légèreté.',
     'Tremper les biscuits dans le café une seconde par face, pas plus. Ils continuent d’absorber ensuite et doivent rester fermes au centre.',
     'Alterner biscuits et crème dans un plat, finir par la crème, et réfrigérer 4 h au minimum. Saupoudrer le cacao juste avant de servir, sinon il boit l’humidité et devient terne.',
-  ]),
+  ], true),
   R('Mousse au chocolat', '🍫', ['sucre'], 6, 20, [
     '200 g de chocolat noir', '6 œufs', '1 pincée de sel',
   ], [
@@ -1205,7 +1211,7 @@ export const LIBRARY = [
     'Incorporer un tiers des blancs au chocolat en mélangeant franchement, pour détendre l’appareil.',
     'Ajouter le reste en deux fois, délicatement, à la spatule, en soulevant du bas vers le haut et en tournant le saladier d’un quart de tour à chaque passage.',
     'Arrêter dès qu’il n’y a plus de traces blanches. Réfrigérer 3 h au minimum, et sortir 10 min avant de servir.',
-  ]),
+  ], true),
   R('Clafoutis aux cerises', '🍒', ['sucre'], 6, 50, [
     '500 g de cerises', '3 œufs', '100 g de sucre', '80 g de farine',
     '25 cl de lait', '20 g de beurre',
@@ -1217,7 +1223,7 @@ export const LIBRARY = [
     'Détendre avec le lait versé petit à petit : en l’ajoutant progressivement sur une pâte épaisse, on évite les grumeaux. Ajouter le beurre fondu.',
     'Répartir les cerises dans le plat et verser la pâte par-dessus.',
     'Enfourner 35 min. Le clafoutis doit être gonflé et doré ; il retombera en refroidissant, c’est normal. Servir tiède.',
-  ]),
+  ], true),
   R('Gâteau au yaourt', '🍰', ['sucre', 'rapide'], 6, 40, [
     '1 yaourt', '220 g de sucre', '240 g de farine', '10 cl d’huile',
     '3 œufs', '1 sachet de levure chimique',
@@ -1229,7 +1235,7 @@ export const LIBRARY = [
     'S’arrêter là : un gâteau au yaourt trop battu devient dense et caoutchouteux. Quelques petits grumeaux sont sans importance.',
     'Verser dans un moule beurré et fariné.',
     'Enfourner 30 min sans ouvrir la porte pendant les 20 premières minutes — le courant d’air froid ferait retomber le gâteau. La lame d’un couteau doit ressortir sèche.',
-  ]),
+  ], true),
   R('Banana bread', '🍌', ['sucre', 'batch'], 8, 60, [
     '3 bananes', '200 g de farine', '100 g de sucre roux', '100 g de beurre',
     '2 œufs', '1 sachet de levure chimique', '60 g de noix',
@@ -1241,7 +1247,7 @@ export const LIBRARY = [
     'Incorporer les bananes écrasées.',
     'Ajouter la farine et la levure tamisées, et mélanger à la spatule jusqu’à ce qu’il n’y ait plus de farine visible — pas davantage. Ajouter les noix concassées.',
     'Enfourner 45 min. Si le dessus colore trop vite, poser une feuille d’aluminium. Laisser refroidir complètement avant de trancher : chaud, le banana bread s’effrite.',
-  ]),
+  ], true),
   R('Riz au lait', '🍚', ['sucre'], 4, 40, [
     '150 g de riz rond', '1 l de lait', '80 g de sucre', '1 gousse de vanille',
   ], [
@@ -1252,7 +1258,7 @@ export const LIBRARY = [
     'Le verser dans le lait et cuire 35 min à feu très doux, en remuant toutes les 5 min pour qu’il n’attache pas au fond.',
     'Ajouter le sucre seulement en fin de cuisson. Ajouté trop tôt, il durcit l’enveloppe du grain et ralentit la cuisson.',
     'Le riz doit rester nappé d’un peu de lait : il épaissit encore en refroidissant. Retirer la gousse et servir tiède ou froid.',
-  ]),
+  ], true),
   R('Pancakes', '🥞', ['sucre', 'rapide'], 4, 20, [
     '250 g de farine', '2 œufs', '30 cl de lait', '50 g de sucre',
     '1 sachet de levure chimique', '30 g de beurre',
@@ -1264,7 +1270,7 @@ export const LIBRARY = [
     'Chauffer une poêle à feu moyen et la graisser très légèrement, en essuyant l’excédent au papier : trop de gras et les pancakes frisent au lieu de dorer uniformément.',
     'Verser de petites louches sans les étaler. Attendre que des bulles se forment à la surface et que les bords soient mats, environ 2 min.',
     'Retourner et cuire 1 min de plus. Les empiler sous un torchon pour qu’ils restent moelleux.',
-  ]),
+  ], false),
   R('Pizza maison', '🍕', ['batch'], 4, 60, [
     '500 g de farine', '30 cl d’eau', '1 sachet de levure de boulanger',
     '400 g de coulis de tomate', '250 g de mozzarella', '3 c. à s. d’huile d’olive', 'origan',
@@ -1276,7 +1282,7 @@ export const LIBRARY = [
     'Préchauffer le four au maximum, avec la plaque ou une pierre à l’intérieur depuis 20 min. Une pizza a besoin d’un choc de chaleur par le dessous.',
     'Étaler la pâte à la main en partant du centre, sans rouleau, pour conserver l’air dans le bourrelet.',
     'Garnir de coulis, d’huile d’olive et d’origan. Enfourner 10 min, puis ajouter la mozzarella égouttée et poursuivre 4 min : ajoutée dès le début, elle rend son eau et détrempe tout.',
-  ]),
+  ], false),
   R('Crumble aux pommes', '🍏', ['sucre', 'batch'], 6, 50, [
     '6 pommes', '150 g de farine', '120 g de beurre', '100 g de sucre roux',
     '60 g d’amandes', '1 c. à c. de cannelle',
@@ -1288,7 +1294,7 @@ export const LIBRARY = [
     'Travailler vite et sans écraser : la chaleur des mains ferait fondre le beurre et la pâte formerait une couche compacte au lieu de miettes.',
     'Ajouter les amandes concassées, puis répartir la pâte sur les pommes sans tasser.',
     'Enfourner 35 min, jusqu’à ce que le dessus soit doré et que le jus bouillonne sur les bords. Laisser tiédir 10 min avant de servir.',
-  ]),
+  ], true),
   R('Tarte aux pommes', '🥧', ['sucre'], 6, 60, [
     '1 pâte brisée', '6 pommes', '80 g de sucre', '40 g de beurre',
     '1 c. à c. de cannelle', '2 c. à s. de confiture d’abricot',
@@ -1300,7 +1306,7 @@ export const LIBRARY = [
     'Les disposer en rosace en les faisant se chevaucher, en partant du bord vers le centre. Serrées, elles réduisent moins et la tarte reste garnie.',
     'Saupoudrer du reste de sucre et de cannelle, parsemer de petits morceaux de beurre.',
     'Enfourner 40 min. À la sortie, badigeonner de confiture d’abricot tiédie : c’est ce nappage qui donne la brillance des tartes de pâtissier.',
-  ]),
+  ], true),
   R('Brownie aux noix', '🍫', ['sucre', 'batch'], 8, 45, [
     '200 g de chocolat noir', '150 g de beurre', '150 g de sucre', '3 œufs',
     '80 g de farine', '100 g de noix',
@@ -1312,7 +1318,7 @@ export const LIBRARY = [
     'Ajouter les noix grossièrement concassées.',
     'Verser dans le moule et enfourner 22 min seulement. C’est court, et c’est volontaire : un brownie se sort quand le centre tremble encore et que le couteau en ressort humide.',
     'Laisser refroidir complètement dans le moule avant de couper. Il finit de prendre en refroidissant et c’est là qu’il devient fondant.',
-  ]),
+  ], true),
   R('Quatre-quarts', '🍞', ['sucre', 'batch'], 8, 50, [
     '4 œufs', '200 g de beurre', '200 g de sucre', '200 g de farine',
     '1 sachet de levure chimique',
@@ -1324,7 +1330,7 @@ export const LIBRARY = [
     'Ajouter les œufs un par un, en attendant que chacun soit complètement absorbé avant le suivant.',
     'Incorporer la farine et la levure tamisées à la spatule, en trois fois, sans insister.',
     'Enfourner 40 min. Fendre la surface d’un trait de couteau beurré à la dixième minute pour obtenir la belle fente régulière des cakes.',
-  ]),
+  ], true),
   R('Muffins aux myrtilles', '🫐', ['sucre', 'rapide'], 8, 35, [
     '250 g de farine', '120 g de sucre', '2 œufs', '20 cl de lait',
     '80 g de beurre', '1 sachet de levure chimique', '200 g de myrtilles',
@@ -1336,7 +1342,7 @@ export const LIBRARY = [
     'Rouler les myrtilles dans une cuillerée de farine avant de les incorporer, pour qu’elles ne coulent pas au fond.',
     'Remplir les caissettes aux trois quarts.',
     'Enfourner 18 min à 200 °C : la chaleur forte dès le départ fait gonfler la pâte d’un coup et donne le chapeau bombé caractéristique.',
-  ]),
+  ], true),
   R('Panna cotta', '🍶', ['sucre', 'rapide'], 4, 20, [
     '50 cl de crème liquide', '60 g de sucre', '1 gousse de vanille',
     '3 feuilles de gélatine', '200 g de framboises',
@@ -1348,7 +1354,7 @@ export const LIBRARY = [
     'Essorer la gélatine entre les mains et la dissoudre dans la crème chaude en remuant. Elle doit disparaître complètement — si la crème a refroidi, la réchauffer légèrement.',
     'Filtrer, puis répartir dans des verrines et réfrigérer 4 h au minimum.',
     'Écraser les framboises avec un peu de sucre pour un coulis rapide, et en napper au moment de servir. La panna cotta doit juste trembler quand on bouge le verre.',
-  ]),
+  ], true),
   R('Crème caramel', '🍮', ['sucre'], 6, 60, [
     '50 cl de lait', '4 œufs', '120 g de sucre', '1 gousse de vanille',
     '80 g de sucre pour le caramel',
@@ -1360,7 +1366,7 @@ export const LIBRARY = [
     'Verser le lait tiède en filet sur les œufs en remuant. Versé bouillant d’un coup, il les cuirait en grumeaux.',
     'Filtrer l’appareil et le répartir dans les ramequins. Les poser dans un plat et verser de l’eau chaude à mi-hauteur.',
     'Cuire 40 min à 150 °C. Le bain-marie et la température basse sont indispensables : au-delà, la crème bout et devient granuleuse. Réfrigérer 4 h avant de démouler.',
-  ]),
+  ], true),
   R('Gaufres', '🧇', ['sucre', 'rapide'], 4, 30, [
     '250 g de farine', '3 œufs', '40 cl de lait', '80 g de beurre',
     '50 g de sucre', '1 sachet de levure chimique',
@@ -1372,7 +1378,7 @@ export const LIBRARY = [
     'Monter les blancs en neige ferme et les incorporer à la spatule juste avant la cuisson. C’est eux qui font la gaufre aérienne plutôt que compacte.',
     'Chauffer et graisser le gaufrier. Verser une louche au centre sans remplir complètement : la pâte s’étale toute seule.',
     'Cuire 4 min sans ouvrir en cours de route — ouvrir trop tôt déchire la gaufre en deux. Elle est prête quand la vapeur cesse de s’échapper.',
-  ]),
+  ], false),
   R('Compote pommes-poires', '🍐', ['sucre', 'batch', 'healthy'], 6, 30, [
     '4 pommes', '4 poires', '50 g de sucre', '1 citron', '1 c. à c. de cannelle',
   ], [
@@ -1383,7 +1389,7 @@ export const LIBRARY = [
     'Écraser à la fourchette pour une compote avec des morceaux, ou mixer pour une texture lisse.',
     'Sucrer seulement à ce moment-là, après avoir goûté : des fruits bien mûrs demandent souvent moitié moins que prévu.',
     'Ajouter la cannelle et un trait de citron. Se garde cinq jours au frais, et se congèle très bien en portions.',
-  ]),
+  ], true),
   R('Salade de fruits frais', '🍓', ['sucre', 'healthy', 'rapide'], 4, 15, [
     '250 g de fraises', '2 kiwis', '2 oranges', '2 bananes',
     '1 citron', '2 c. à s. de miel', 'menthe',
@@ -1395,7 +1401,565 @@ export const LIBRARY = [
     'Mélanger délicatement tous les fruits au sirop, à la grande cuillère, sans écraser les fraises.',
     'Réfrigérer 1 h au minimum : les fruits rendent un peu de jus et le sirop devient plus parfumé.',
     'Ciseler la menthe au dernier moment seulement, elle noircit en quelques minutes une fois coupée.',
-  ]),
+  ], false),
+
+  /* ------------------------------------------------- mijotés (suite 1.11.0) */
+  R('Poulet chasseur', '🍗', ['batch'], 4, 70, [
+    '8 pilons de poulet', '400 g de champignons de Paris', '2 échalotes', '400 g de tomates pelées',
+    '15 cl de vin blanc', '1 c. à s. de concentré de tomate', '2 gousses d’ail', 'estragon',
+  ], [
+    'Sécher les pilons au papier absorbant et les saler généreusement. Une peau humide ne dore pas, elle blanchit.',
+    'Les colorer dans une cocotte à feu moyen-vif, 8 min en les tournant, jusqu’à ce qu’ils soient bruns de tous côtés. Réserver.',
+    'Jeter les deux tiers du gras rendu, puis faire suer les échalotes ciselées 4 min à feu moyen.',
+    'Monter le feu, ajouter les champignons en quartiers et les laisser dorer 6 min sans remuer sans arrêt : ils doivent rendre leur eau puis la perdre complètement.',
+    'Ajouter l’ail haché et le concentré de tomate, remuer 1 min pour le cuire, puis déglacer au vin blanc en grattant le fond.',
+    'Verser les tomates concassées, remettre les pilons, couvrir et laisser mijoter 35 min à feu doux.',
+    'Découvrir 10 min pour réduire la sauce, ajouter l’estragon ciselé hors du feu. La chair doit se détacher de l’os sans résistance.',
+  ], true),
+  R('Curry de bœuf au lait de coco', '🍛', ['batch'], 6, 120, [
+    '1 kg de bœuf à braiser', '40 cl de lait de coco', '2 c. à s. de curry', '3 oignons',
+    '30 g de gingembre frais', '3 gousses d’ail', '400 g de tomates pelées', '1 citron vert',
+  ], [
+    'Couper le bœuf en cubes de 4 cm et les sécher. Les saisir en deux fournées dans une cocotte très chaude : entassés, ils bouilliraient dans leur jus. Réserver.',
+    'Faire fondre les oignons émincés 10 min à feu moyen, jusqu’à ce qu’ils soient blonds et sucrés.',
+    'Ajouter l’ail et le gingembre râpés, remuer 1 min.',
+    'Ajouter le curry et le laisser grésiller 30 secondes dans le gras chaud : c’est ce passage à sec qui développe l’arôme. Une épice jetée dans un liquide reste poudreuse.',
+    'Verser les tomates concassées et laisser réduire 5 min à feu vif, jusqu’à ce que le mélange fonce.',
+    'Remettre la viande, verser le lait de coco, saler. Couvrir et laisser mijoter 1 h 30 à tout petit feu, en remuant de temps en temps.',
+    'La viande doit se défaire à la cuillère. Couper le feu et finir au jus de citron vert : l’acidité relève le lait de coco, qui sans elle reste plat.',
+  ], true),
+  R('Chili de dinde aux haricots noirs', '🌶️', ['batch', 'healthy'], 6, 60, [
+    '700 g de dinde hachée', '500 g de haricots noirs', '800 g de tomates pelées', '2 oignons',
+    '2 poivrons', '2 c. à c. de cumin', '1 c. à c. de paprika', '1 piment',
+  ], [
+    'Faire revenir les oignons émincés 6 min à feu moyen, puis ajouter les poivrons en dés et poursuivre 8 min.',
+    'Monter le feu et ajouter la dinde hachée. L’écraser à la cuillère et la laisser colorer 6 min sans remuer sans arrêt : la dinde est maigre, elle sèche si on la travaille trop.',
+    'Ajouter le cumin, le paprika et le piment émietté, remuer 30 secondes.',
+    'Verser les tomates concassées, saler, et laisser mijoter 25 min à feu doux, à découvert.',
+    'Égoutter et rincer les haricots noirs, puis les ajouter. Poursuivre 10 min seulement : plus longtemps, ils se défont.',
+    'Écraser une louche de haricots contre la paroi : leur amidon épaissit la sauce sans farine.',
+    'Goûter et ajuster. Laisser reposer 10 min hors du feu avant de servir — un chili est toujours meilleur quand il a attendu.',
+  ], true),
+  R('Soupe de pois cassés au lard', '🥣', ['batch'], 6, 75, [
+    '400 g de pois cassés', '200 g de lardons', '3 carottes', '2 poireaux', '1 oignon',
+    '1,5 l de bouillon de légumes', 'thym', '1 feuille de laurier',
+  ], [
+    'Rincer les pois cassés à l’eau froide. Contrairement aux pois chiches, ils n’ont pas besoin de trempage.',
+    'Fendre les poireaux en quatre dans la longueur et les laver sous l’eau en écartant les feuilles : la terre se loge entre les couches et ne se voit pas de l’extérieur.',
+    'Faire rendre les lardons dans une cocotte, sans matière grasse, puis ajouter l’oignon ciselé, les poireaux et les carottes émincés. Laisser suer 10 min.',
+    'Ajouter les pois cassés, le bouillon, le thym et le laurier. Ne pas saler maintenant : les lardons salent déjà et le bouillon va réduire.',
+    'Porter à frémissement et écumer la mousse qui remonte les premières minutes.',
+    'Couvrir à demi et laisser cuire 50 min à feu doux, en remuant de temps en temps — les pois cassés attachent facilement au fond.',
+    'Ils doivent se défaire complètement. Mixer la moitié de la soupe pour la lier, garder le reste en morceaux. Rectifier le sel à la fin.',
+  ], true),
+  R('Lentilles aux saucisses fumées', '🫘', ['batch'], 4, 55, [
+    '300 g de lentilles vertes', '4 saucisses fumées', '150 g de lardons', '3 carottes',
+    '1 oignon', '2 gousses d’ail', '1 feuille de laurier', 'thym',
+  ], [
+    'Rincer les lentilles. Ne pas les faire tremper : elles cuisent en 25 min et le trempage les fait éclater.',
+    'Faire rendre les lardons dans une cocotte, ajouter l’oignon ciselé et les carottes en rondelles, laisser suer 8 min.',
+    'Ajouter les lentilles, l’ail écrasé, le laurier et le thym, puis couvrir d’eau froide à trois centimètres au-dessus.',
+    'Ne pas saler maintenant : le sel durcit la peau des lentilles et allonge la cuisson. On salera à la fin.',
+    'Porter à frémissement et laisser cuire 25 min à découvert.',
+    'Poser les saucisses entières sur le dessus à mi-cuisson : elles réchauffent et parfument sans se dessécher.',
+    'Goûter les lentilles : tendres mais entières. Saler, poivrer, et retirer le laurier. Encore meilleur réchauffé le lendemain.',
+  ], true),
+  R('Poulet aux olives et aux tomates', '🫒', ['batch'], 4, 50, [
+    '4 cuisses de poulet', '150 g d’olives vertes', '400 g de tomates pelées', '2 oignons',
+    '2 gousses d’ail', '15 cl de vin blanc', '1 citron', 'thym',
+  ], [
+    'Saler et poivrer les cuisses. Les dorer côté peau dans une sauteuse à feu moyen-vif, 6 min sans y toucher, puis 3 min sur l’autre face. Réserver.',
+    'Faire fondre les oignons émincés 6 min dans le gras rendu.',
+    'Ajouter l’ail haché 1 min, puis déglacer au vin blanc en grattant les sucs collés au fond — c’est là qu’est le goût.',
+    'Laisser réduire de moitié, puis verser les tomates concassées et le thym.',
+    'Remettre les cuisses peau vers le haut, couvrir et laisser mijoter 25 min.',
+    'Rincer les olives à l’eau claire pour retirer l’excès de sel, et les ajouter avec de larges zestes de citron. Poursuivre 10 min à découvert.',
+    'Goûter avant de saler : les olives ont déjà apporté ce qu’il faut. Servir avec du riz ou de la semoule.',
+  ], true),
+  R('Rôti de dinde aux légumes racines', '🦃', ['batch'], 6, 90, [
+    '1,2 kg de rôti de dinde', '4 carottes', '3 navets', '600 g de pommes de terre',
+    '2 oignons', '30 g de beurre', '20 cl de bouillon de volaille', 'romarin',
+  ], [
+    'Préchauffer le four à 190 °C. Saler et poivrer le rôti sur toutes ses faces.',
+    'Le colorer 8 min dans une cocotte avec le beurre, en le tournant régulièrement : la dinde est maigre, cette croûte est ce qui garde le jus à l’intérieur.',
+    'Couper les légumes en gros morceaux de taille comparable, pour qu’ils cuisent au même rythme.',
+    'Les disposer autour du rôti, verser le bouillon, ajouter le romarin.',
+    'Enfourner à couvert 50 min, en arrosant le rôti avec le jus du plat toutes les 20 min.',
+    'Découvrir et poursuivre 15 min pour dorer les légumes.',
+    'Sortir le rôti et le laisser reposer 10 min sous une feuille d’aluminium avant de le trancher : le jus se répartit au lieu de couler dans le plat.',
+  ], true),
+  R('Soupe de lentilles corail et carottes', '🥕', ['batch', 'veggie', 'healthy'], 6, 40, [
+    '300 g de lentilles corail', '6 carottes', '1 oignon', '20 g de gingembre frais',
+    '1 c. à c. de cumin', '1,2 l de bouillon de légumes', '1 citron', '1 c. à s. d’huile d’olive',
+  ], [
+    'Rincer les lentilles corail jusqu’à ce que l’eau soit claire : l’amidon de surface les rendrait collantes.',
+    'Faire fondre l’oignon ciselé 6 min à feu moyen dans une casserole à fond épais.',
+    'Ajouter le gingembre râpé et le cumin, remuer 30 secondes dans le gras chaud.',
+    'Ajouter les carottes en rondelles et les laisser revenir 5 min : elles colorent légèrement et la soupe y gagne en profondeur.',
+    'Verser les lentilles et le bouillon, porter à frémissement.',
+    'Cuire 20 min à feu doux en remuant régulièrement vers la fin — les lentilles corail s’écrasent et attachent facilement.',
+    'Mixer longuement, saler, poivrer, et finir d’un trait de jus de citron qui réveille l’ensemble.',
+  ], true),
+  R('Mijoté de porc au cidre', '🍎', ['batch'], 6, 110, [
+    '1 kg d’échine de porc', '50 cl de cidre brut', '3 pommes', '2 oignons',
+    '20 cl de crème liquide', '1 c. à s. de farine', '30 g de beurre', 'thym',
+  ], [
+    'Couper le porc en cubes de 4 cm et les sécher. Les dorer en deux fournées dans une cocotte avec le beurre. Réserver.',
+    'Faire fondre les oignons émincés 8 min à feu moyen.',
+    'Remettre la viande, saupoudrer la farine et mélanger 2 min à feu vif : elle doit cuire légèrement, c’est elle qui liera la sauce.',
+    'Verser le cidre en grattant le fond, ajouter le thym. Porter à frémissement.',
+    'Couvrir et laisser mijoter 1 h 15 à tout petit feu. La sauce ne doit jamais bouillir franchement.',
+    'Éplucher les pommes, les couper en quartiers et les ajouter 20 min avant la fin : plus tôt, elles finiraient en compote.',
+    'Hors du feu, incorporer la crème et rectifier l’assaisonnement. Ne plus faire bouillir.',
+  ], true),
+  R('Keftas d’agneau sauce tomate', '🧆', ['batch'], 4, 50, [
+    '600 g d’agneau haché', '1 oignon', '1 c. à c. de cumin', '1 c. à c. de paprika',
+    '800 g de tomates pelées', '2 gousses d’ail', 'persil', 'coriandre',
+  ], [
+    'Râper l’oignon plutôt que de le hacher : il rend son jus, qui garde les keftas moelleuses.',
+    'Le presser dans un torchon pour en retirer l’eau, puis le mélanger à l’agneau, au cumin, au paprika, aux herbes ciselées, du sel et du poivre.',
+    'Travailler la viande à la main sans l’écraser, puis former des boulettes allongées avec les mains légèrement humides.',
+    'Les faire dorer 5 min dans une sauteuse en les roulant, juste pour les colorer — elles finiront de cuire dans la sauce. Réserver.',
+    'Dans la même sauteuse, faire revenir l’ail haché 1 min, puis verser les tomates concassées. Saler.',
+    'Laisser réduire 10 min, puis remettre les keftas, couvrir et mijoter 20 min à feu doux.',
+    'Parsemer de coriandre fraîche hors du feu. Servir avec de la semoule ou du riz.',
+  ], true),
+  R('Haricots blancs au chorizo', '🫘', ['batch'], 6, 50, [
+    '800 g de haricots blancs', '1 chorizo', '400 g de tomates pelées', '2 oignons',
+    '3 gousses d’ail', '1 c. à c. de paprika', '1 feuille de laurier', '2 c. à s. d’huile d’olive',
+  ], [
+    'Faire revenir les oignons émincés 8 min à feu moyen dans l’huile d’olive.',
+    'Ajouter le chorizo en rondelles et remuer 3 min : il doit libérer son huile rouge, qui colore et parfume tout le plat.',
+    'Ajouter l’ail haché, puis le paprika hors du feu — il brûle très vite sur feu vif et devient amer. Remettre sur le feu.',
+    'Verser les tomates concassées et le laurier, laisser réduire 10 min.',
+    'Égoutter et rincer les haricots blancs, puis les ajouter délicatement pour ne pas les écraser, avec un petit verre d’eau.',
+    'Laisser mijoter 20 min à feu doux, à découvert, en remuant avec précaution.',
+    'Goûter avant de saler : le chorizo sale déjà beaucoup. Retirer le laurier et servir.',
+  ], true),
+  R('Riz aux légumes et pois chiches', '🍚', ['batch', 'veggie', 'healthy'], 4, 40, [
+    '300 g de riz', '400 g de pois chiches', '2 courgettes', '2 poivrons', '1 oignon',
+    '400 g de tomates pelées', '1 c. à c. de curcuma', '70 cl de bouillon de légumes',
+  ], [
+    'Faire revenir l’oignon ciselé 6 min à feu moyen dans une sauteuse large.',
+    'Ajouter les poivrons en lanières et les courgettes en dés, laisser cuire 8 min à feu vif pour que leur eau s’évapore.',
+    'Ajouter le curcuma, remuer 30 secondes, puis verser les tomates concassées et laisser réduire 5 min.',
+    'Ajouter le riz sec et le remuer 1 min pour l’enrober de gras et d’épices.',
+    'Verser le bouillon chaud, saler, et porter à frémissement.',
+    'Couvrir et cuire 18 min à feu doux sans jamais remuer : chaque coup de cuillère libère de l’amidon et colle le riz.',
+    'Ajouter les pois chiches égouttés, couvrir, couper le feu et laisser gonfler 5 min. Égrener à la fourchette.',
+  ], true),
+  R('Curry de poulet aux épinards', '🥬', ['batch'], 4, 45, [
+    '600 g de filets de poulet', '400 g d’épinards frais', '40 cl de lait de coco',
+    '1 c. à s. de curry', '1 oignon', '2 gousses d’ail', '20 g de gingembre frais', '1 citron',
+  ], [
+    'Couper le poulet en cubes de 3 cm et les saisir 4 min à feu vif, juste pour les colorer. Réserver.',
+    'Baisser le feu, faire fondre l’oignon émincé 6 min, puis ajouter l’ail et le gingembre râpés 1 min.',
+    'Ajouter le curry et le laisser grésiller 30 secondes dans le gras chaud.',
+    'Verser le lait de coco en grattant le fond, et laisser réduire 10 min à feu moyen sans couvrir : la sauce doit napper le dos d’une cuillère.',
+    'Remettre le poulet avec son jus et poursuivre 5 min à feu doux.',
+    'Ajouter les épinards par poignées, en attendant que chacune retombe avant la suivante. Ils cuisent en 2 min et réduisent énormément.',
+    'Couper le feu, saler, poivrer, finir au jus de citron. Servir avec du riz.',
+  ], true),
+  R('Soupe épaisse de haricots et pâtes', '🍲', ['batch', 'veggie'], 6, 50, [
+    '500 g de haricots blancs', '150 g de coquillettes', '400 g de tomates pelées', '2 carottes',
+    '1 branche de céleri', '1 oignon', '1,2 l de bouillon de légumes', '60 g de parmesan râpé',
+  ], [
+    'Hacher finement oignon, carottes et céleri, et les faire suer 10 min à feu doux dans l’huile d’olive. Ce trio fond et donne le fond de la soupe.',
+    'Ajouter les tomates concassées et laisser réduire 8 min, jusqu’à ce que le mélange fonce.',
+    'Verser le bouillon et porter à frémissement.',
+    'Ajouter la moitié des haricots égouttés et rincés, et mixer grossièrement la soupe : les haricots mixés l’épaississent sans crème ni farine.',
+    'Ajouter le reste des haricots entiers, pour la texture.',
+    'Verser les coquillettes et cuire le temps indiqué sur le paquet, en remuant régulièrement — elles attachent dans une soupe épaisse.',
+    'Saler, poivrer, et servir avec du parmesan râpé et un filet d’huile d’olive. Elle épaissit encore en refroidissant : détendre au bouillon au réchauffage.',
+  ], true),
+  R('Chou farci express', '🥬', ['batch'], 4, 70, [
+    '1 chou vert', '500 g de bœuf haché', '100 g de riz', '1 oignon',
+    '400 g de tomates pelées', '2 gousses d’ail', '1 œuf', 'thym',
+  ], [
+    'Détacher 8 grandes feuilles de chou et les blanchir 4 min dans l’eau bouillante salée : elles deviennent souples et se roulent sans casser.',
+    'Les égoutter et les plonger dans l’eau froide pour fixer le vert, puis les éponger et aplatir la grosse côte au couteau.',
+    'Faire revenir l’oignon et l’ail hachés 5 min, puis les mélanger à la viande, au riz cru, à l’œuf, du sel et du poivre.',
+    'Le riz cru est volontaire : il cuira dans le plat en absorbant les jus de la farce, qu’il empêche du même coup de couler.',
+    'Déposer une cuillerée de farce sur chaque feuille, replier les côtés puis rouler fermement.',
+    'Étaler les tomates concassées au fond d’un plat, y ranger les paupiettes soudure en dessous, ajouter le thym et un verre d’eau.',
+    'Couvrir d’aluminium et enfourner 45 min à 180 °C, puis découvrir 10 min. La pointe du couteau doit traverser sans résistance.',
+  ], true),
+  R('Blanquette de poulet aux champignons', '🍄', ['batch'], 4, 60, [
+    '800 g de filets de poulet', '400 g de champignons de Paris', '3 carottes', '1 oignon',
+    '20 cl de crème liquide', '40 g de beurre', '40 g de farine', '1 citron',
+  ], [
+    'Couper le poulet en gros cubes. Les pocher 20 min à frémissement dans de l’eau salée avec les carottes en tronçons et l’oignon piqué de deux clous de girofle.',
+    'Pocher doucement, sans bouillir : une ébullition rendrait le poulet filandreux.',
+    'Égoutter la viande et les légumes en gardant le bouillon. En filtrer 50 cl.',
+    'Faire fondre le beurre dans une casserole, ajouter la farine et remuer 2 min sans laisser colorer : ce roux blanc doit sentir le biscuit, pas le grillé.',
+    'Verser le bouillon chaud petit à petit en fouettant sans arrêt, puis laisser épaissir 8 min à feu doux.',
+    'Poêler les champignons émincés à part, à feu vif, jusqu’à ce qu’ils aient rendu puis perdu toute leur eau. Les ajouter à la sauce avec le poulet et les carottes.',
+    'Hors du feu, incorporer la crème et un trait de jus de citron. Ne plus faire bouillir. Servir avec du riz.',
+  ], true),
+  R('Poulet à la moutarde', '🍗', ['batch'], 4, 50, [
+    '8 pilons de poulet', '3 c. à s. de moutarde', '20 cl de crème liquide', '2 échalotes',
+    '15 cl de vin blanc', '200 g de champignons de Paris', '20 g de beurre', 'estragon',
+  ], [
+    'Sécher les pilons, les saler et les poivrer, puis les badigeonner d’une cuillerée de moutarde.',
+    'Les dorer 8 min dans une sauteuse avec le beurre, à feu moyen, en les tournant. Réserver.',
+    'Faire suer les échalotes ciselées 3 min, puis ajouter les champignons en lamelles et les laisser dorer 6 min.',
+    'Déglacer au vin blanc, gratter le fond, et laisser réduire presque à sec : l’alcool doit s’évaporer, sinon la sauce reste âpre.',
+    'Remettre les pilons, couvrir et laisser mijoter 25 min à feu doux.',
+    'Sortir les pilons, puis incorporer la crème et le reste de moutarde hors du feu. La moutarde perd son mordant si on la fait bouillir.',
+    'Remettre les pilons dans la sauce, ajouter l’estragon ciselé, et servir avec des pâtes ou du riz.',
+  ], true),
+  R('Paella express au poulet et chorizo', '🥘', ['batch'], 6, 55, [
+    '400 g de riz', '600 g de filets de poulet', '1 chorizo', '2 poivrons', '1 oignon',
+    '200 g de petits pois', '1 c. à c. de curcuma', '1 l de bouillon de volaille',
+  ], [
+    'Couper le poulet en morceaux et les saisir 5 min à feu vif dans une grande poêle ou une sauteuse large. Réserver.',
+    'Ajouter le chorizo en rondelles et le faire revenir 2 min : son huile rouge va colorer le riz.',
+    'Faire fondre l’oignon ciselé 5 min, puis ajouter les poivrons en lanières et poursuivre 6 min.',
+    'Verser le riz sec et le remuer 2 min pour qu’il s’enrobe de gras et d’épices, avec le curcuma.',
+    'Verser le bouillon chaud, saler, remettre le poulet, et répartir le tout à plat.',
+    'Cuire 18 min à feu moyen sans jamais remuer : c’est ce qui laisse le riz accrocher au fond et former la croûte qui fait la paella.',
+    'Ajouter les petits pois 5 min avant la fin. Couper le feu, couvrir d’un torchon et laisser reposer 5 min avant de servir.',
+  ], true),
+  R('Pot-au-feu de bœuf', '🥩', ['batch'], 6, 180, [
+    '1,2 kg de paleron de bœuf', '6 carottes', '4 navets', '3 poireaux', '600 g de pommes de terre',
+    '1 oignon', '1 branche de céleri', '1 feuille de laurier',
+  ], [
+    'Mettre la viande dans une grande cocotte, couvrir d’eau froide et porter à ébullition. Départ à froid : la viande relâche ses sucs dans le bouillon, qui est la moitié du plat.',
+    'Écumer soigneusement la mousse grise pendant les 10 premières minutes : c’est ce qui garde le bouillon clair.',
+    'Ajouter l’oignon piqué de clous de girofle, le céleri et le laurier. Saler légèrement.',
+    'Laisser frémir 2 h à couvert, sans jamais faire bouillir franchement — un gros bouillon durcit les fibres au lieu de les fondre.',
+    'Ajouter carottes et navets en gros tronçons, cuire 30 min.',
+    'Ajouter les poireaux ficelés en botte et les pommes de terre, poursuivre 30 min.',
+    'Servir le bouillon en premier dans un bol, puis la viande et les légumes, avec de la moutarde et des cornichons.',
+  ], true),
+  R('Soupe de courge et lentilles corail', '🎃', ['batch', 'veggie', 'healthy'], 6, 45, [
+    '1 courge butternut', '200 g de lentilles corail', '1 oignon', '20 g de gingembre frais',
+    '40 cl de lait de coco', '80 cl de bouillon de légumes', '1 c. à c. de curry', '1 citron',
+  ], [
+    'Éplucher la courge butternut, retirer les graines et la couper en cubes de 3 cm.',
+    'Faire fondre l’oignon ciselé 6 min à feu moyen, ajouter le gingembre râpé et le curry 30 secondes.',
+    'Ajouter les cubes de courge et les laisser revenir 5 min en remuant : ils colorent un peu et le goût s’approfondit.',
+    'Rincer les lentilles corail à l’eau claire, puis les ajouter avec le bouillon.',
+    'Cuire 20 min à frémissement, en remuant vers la fin : les lentilles corail attachent facilement.',
+    'Verser le lait de coco et mixer longuement, jusqu’à obtenir une texture parfaitement lisse.',
+    'Saler, poivrer, finir au jus de citron. Si la soupe est trop épaisse, la détendre au bouillon chaud.',
+  ], true),
+
+  /* ------------------------------------------------- gratins et four (1.11.0) */
+  R('Gratin de poireaux au jambon', '🥬', ['batch'], 4, 55, [
+    '6 poireaux', '6 tranches de jambon', '50 cl de lait', '50 g de beurre',
+    '50 g de farine', '100 g d’emmental râpé', 'noix de muscade',
+  ], [
+    'Fendre les poireaux en quatre dans la longueur et les laver en écartant les feuilles : la terre se loge entre les couches.',
+    'Les cuire 15 min à l’eau bouillante salée, puis les égoutter et les presser délicatement pour chasser l’eau. Des poireaux mal essorés noient la béchamel.',
+    'Faire fondre le beurre, ajouter la farine et remuer 2 min sans colorer.',
+    'Verser le lait froid d’un coup en fouettant vigoureusement : le choc de température empêche les grumeaux de se former.',
+    'Laisser épaissir 5 min à feu moyen en fouettant. Saler, poivrer, râper de la muscade, incorporer la moitié de l’emmental hors du feu.',
+    'Enrouler les poireaux deux par deux dans une tranche de jambon et les ranger dans un plat beurré.',
+    'Napper de béchamel, couvrir du reste d’emmental, et enfourner 25 min à 200 °C jusqu’à ce que le dessus soit doré et bouillonnant.',
+  ], true),
+  R('Gratin de patates douces', '🍠', ['batch', 'veggie'], 4, 60, [
+    '1 kg de patates douces', '30 cl de crème liquide', '15 cl de lait', '2 gousses d’ail',
+    '80 g de parmesan râpé', 'noix de muscade', '20 g de beurre',
+  ], [
+    'Préchauffer le four à 170 °C. Éplucher les patates douces et les couper en rondelles de 3 mm, à la mandoline si possible.',
+    'Ne pas les rincer : leur amidon lie la crème. Les rincer donnerait un gratin qui rend de l’eau.',
+    'Frotter un plat avec une gousse d’ail coupée en deux, puis le beurrer généreusement.',
+    'Chauffer la crème et le lait avec la seconde gousse écrasée, du sel, du poivre et de la muscade. Y faire pocher les rondelles 8 min à feu doux en remuant délicatement.',
+    'Verser dans le plat et tasser à la cuillère pour que tout soit recouvert de liquide.',
+    'Enfourner 40 min. Si le dessus dore trop vite, couvrir d’une feuille d’aluminium.',
+    'Parsemer de parmesan et finir 8 min à découvert. Laisser reposer 10 min avant de servir — un gratin trop chaud coule dans l’assiette.',
+  ], true),
+  R('Parmentier de poisson', '🐟', ['batch'], 4, 60, [
+    '600 g de cabillaud', '1 kg de pommes de terre', '20 cl de lait', '50 g de beurre',
+    '1 oignon', '20 cl de crème liquide', '60 g d’emmental râpé', 'aneth',
+  ], [
+    'Cuire les pommes de terre épluchées et coupées en morceaux 20 min à l’eau salée, départ eau froide : elles cuisent uniformément.',
+    'Pendant ce temps, pocher le cabillaud 8 min dans du lait frémissant avec l’oignon émincé. Le poisson est cuit quand la chair se détache en lamelles nacrées.',
+    'L’égoutter, l’émietter grossièrement à la fourchette en retirant les arêtes, et le mélanger à la crème et à l’aneth ciselé. Poivrer.',
+    'Égoutter les pommes de terre et les laisser s’assécher 1 min sur le feu éteint — une purée d’eau est une purée fade.',
+    'Les écraser au presse-purée, jamais au mixeur qui les rendrait élastiques. Incorporer le beurre puis le lait chaud.',
+    'Étaler le poisson au fond d’un plat, couvrir de purée, rayer la surface à la fourchette : les crêtes gratinent et donnent le croustillant.',
+    'Parsemer d’emmental et enfourner 25 min à 200 °C, jusqu’à ce que le dessus soit bien doré.',
+  ], true),
+  R('Lasagnes épinards et feta', '🥬', ['batch', 'veggie'], 6, 80, [
+    '250 g de plaques de lasagnes', '800 g d’épinards frais', '250 g de feta', '50 cl de lait',
+    '50 g de beurre', '50 g de farine', '80 g de parmesan râpé', 'noix de muscade',
+  ], [
+    'Faire tomber les épinards par poignées dans une grande poêle chaude, 4 min au total.',
+    'Les presser fortement dans une passoire pour en extraire l’eau — c’est l’étape décisive, un gros paquet d’épinards rend l’équivalent d’un verre d’eau.',
+    'Les hacher grossièrement et y émietter la feta. Poivrer généreusement, ne pas saler : la feta s’en charge.',
+    'Préparer la béchamel : beurre fondu, farine 2 min, lait froid versé d’un coup en fouettant, puis 5 min d’épaississement. Muscade.',
+    'Monter dans un plat : une louche de béchamel au fond pour que les pâtes ne collent pas, puis plaques, épinards-feta, béchamel, et ainsi de suite.',
+    'Finir par de la béchamel — jamais par des pâtes nues, elles sécheraient — et parsemer de parmesan.',
+    'Enfourner 35 min à 180 °C, puis laisser reposer 10 min avant de couper : les parts se tiennent au lieu de s’affaisser.',
+  ], true),
+  R('Tian de légumes provençal', '🍆', ['batch', 'veggie', 'healthy'], 4, 70, [
+    '2 courgettes', '1 aubergine', '4 tomates', '2 oignons', '3 gousses d’ail',
+    '5 c. à s. d’huile d’olive', 'thym', '60 g de parmesan râpé',
+  ], [
+    'Préchauffer le four à 180 °C. Faire fondre les oignons émincés 10 min à l’huile d’olive et les étaler au fond d’un plat : ils forment le lit qui empêche les légumes d’attacher.',
+    'Couper courgettes, aubergine et tomates en rondelles de la même épaisseur, 4 mm environ. L’égalité compte plus que la finesse : des rondelles inégales cuisent inégalement.',
+    'Les ranger debout dans le plat, serrées et en alternant les couleurs. Elles réduisent beaucoup, il faut les tasser.',
+    'Saler, poivrer, parsemer d’ail haché et de thym, arroser généreusement d’huile d’olive.',
+    'Couvrir d’aluminium et enfourner 40 min : la vapeur emprisonnée attendrit les légumes.',
+    'Découvrir, parsemer de parmesan et poursuivre 20 min pour colorer les bords.',
+    'Servir tiède plutôt que brûlant — c’est tiède qu’un tian a le plus de goût. Encore meilleur le lendemain.',
+  ], true),
+  R('Gratin de brocolis au parmesan', '🥦', ['batch', 'veggie'], 4, 45, [
+    '2 brocolis', '30 cl de crème liquide', '100 g de parmesan râpé', '2 gousses d’ail',
+    '50 g de chapelure', 'noix de muscade', '20 g de beurre',
+  ], [
+    'Détailler les brocolis en bouquets réguliers. Ne pas jeter les troncs : épluchés et coupés en dés, ils sont aussi bons.',
+    'Les cuire 6 min à l’eau bouillante salée, sans couvrir : le couvercle emprisonne les acides et fait jaunir le vert.',
+    'Les égoutter et les plonger dans l’eau glacée pour fixer la couleur, puis les sécher longuement. Un brocoli ruisselant donne un gratin liquide.',
+    'Chauffer la crème avec l’ail écrasé, du sel, du poivre et de la muscade, et laisser infuser 5 min hors du feu.',
+    'Incorporer les deux tiers du parmesan à la crème tiède.',
+    'Disposer les bouquets dans un plat beurré, napper de crème en remuant pour qu’elle descende partout.',
+    'Mélanger la chapelure au reste de parmesan, en couvrir le gratin, et enfourner 25 min à 200 °C. Le dessus doit être doré et croustillant.',
+  ], true),
+  R('Riz au four aux légumes', '🍚', ['batch', 'veggie'], 6, 60, [
+    '400 g de riz', '2 courgettes', '2 poivrons', '1 aubergine', '2 oignons',
+    '400 g de tomates pelées', '90 cl de bouillon de légumes', '3 c. à s. d’huile d’olive',
+  ], [
+    'Préchauffer le four à 190 °C. Couper tous les légumes en dés de 2 cm.',
+    'Les faire revenir 10 min à feu vif dans une sauteuse allant au four, en deux fois si nécessaire : entassés, ils rendent leur eau au lieu de colorer.',
+    'Ajouter les tomates concassées et laisser réduire 5 min.',
+    'Verser le riz sec et le remuer 1 min pour l’enrober.',
+    'Ajouter le bouillon chaud, saler, mélanger une dernière fois et égaliser la surface.',
+    'Enfourner à couvert 30 min, sans ouvrir : la vapeur emprisonnée est ce qui cuit le riz régulièrement.',
+    'Vérifier le riz, découvrir et poursuivre 8 min pour dorer la surface. Laisser reposer 5 min avant d’égrener.',
+  ], true),
+  R('Pilons de poulet au four, riz et poivrons', '🍗', ['batch'], 4, 60, [
+    '8 pilons de poulet', '300 g de riz', '2 poivrons', '1 oignon', '2 c. à c. de paprika',
+    '70 cl de bouillon de volaille', '2 gousses d’ail', '2 c. à s. d’huile d’olive',
+  ], [
+    'Préchauffer le four à 200 °C. Mélanger le paprika, l’ail écrasé, l’huile, du sel et du poivre, et en enrober les pilons.',
+    'Les faire dorer 8 min dans une sauteuse allant au four, à feu moyen-vif, en les tournant. Réserver.',
+    'Faire fondre l’oignon et les poivrons en lanières 8 min dans le gras rendu.',
+    'Ajouter le riz sec et le remuer 1 min pour l’enrober des sucs.',
+    'Verser le bouillon chaud, saler, et poser les pilons sur le dessus, peau vers le haut : ils doivent dépasser du liquide pour rester croustillants.',
+    'Enfourner 30 min sans couvrir.',
+    'Vérifier la cuisson en piquant un pilon près de l’os : le jus qui perle doit être clair, pas rosé. Laisser reposer 5 min avant de servir.',
+  ], true),
+  R('Pain de viande', '🍞', ['batch'], 6, 75, [
+    '800 g de bœuf haché', '1 oignon', '80 g de chapelure', '2 œufs', '10 cl de lait',
+    '2 c. à s. de concentré de tomate', '2 gousses d’ail', 'thym',
+  ], [
+    'Préchauffer le four à 180 °C. Faire tremper la chapelure dans le lait 5 min : c’est elle qui garde le pain de viande moelleux au lieu de compact.',
+    'Faire fondre l’oignon et l’ail hachés 6 min à la poêle, et les laisser refroidir — ajoutés brûlants, ils cuiraient les œufs.',
+    'Mélanger la viande, la chapelure trempée, les œufs, l’oignon, le thym, du sel et beaucoup de poivre.',
+    'Travailler à la main sans écraser : trop pétrie, la viande devient élastique.',
+    'Former un pain régulier dans un moule à cake chemisé de papier cuisson, en tassant pour chasser les poches d’air.',
+    'Badigeonner le dessus de concentré de tomate détendu d’un peu d’eau : il caramélise et forme une croûte.',
+    'Enfourner 50 min. Laisser reposer 15 min avant de démouler et de trancher, sinon il s’effrite. Excellent froid le lendemain.',
+  ], true),
+  R('Boulettes de dinde au four', '🧆', ['batch', 'healthy'], 4, 55, [
+    '600 g de dinde hachée', '60 g de chapelure', '1 œuf', '1 oignon', '60 g de parmesan râpé',
+    '800 g de tomates pelées', '2 gousses d’ail', 'origan',
+  ], [
+    'Préchauffer le four à 200 °C. Râper l’oignon et le presser pour en retirer l’eau.',
+    'Mélanger la dinde, la chapelure, l’œuf, le parmesan, l’oignon, du sel et du poivre. La dinde est maigre : le parmesan et l’œuf sont ce qui l’empêche d’être sèche.',
+    'Former des boulettes de la taille d’une noix avec les mains légèrement humides, pour que la viande ne colle pas.',
+    'Les ranger sur une plaque et enfourner 15 min — cuites au four plutôt qu’à la poêle, elles gardent leur forme et ne baignent pas dans le gras.',
+    'Pendant ce temps, faire revenir l’ail haché 1 min, ajouter les tomates concassées et l’origan, saler. Laisser réduire 15 min.',
+    'Transférer les boulettes dans la sauce et laisser mijoter 15 min à feu doux.',
+    'Goûter la sauce : si elle est acide, une pincée de sucre l’équilibre. Servir avec des pâtes ou de la purée.',
+  ], true),
+
+  /* --------------------------------------------- poêle, sur le moment (1.11.0) */
+  R('Gnocchis poêlés aux épinards', '🥔', ['rapide', 'veggie'], 2, 20, [
+    '500 g de gnocchis', '200 g d’épinards frais', '60 g de parmesan râpé', '2 gousses d’ail',
+    '10 cl de crème liquide', '2 c. à s. d’huile d’olive',
+  ], [
+    'Chauffer l’huile dans une grande poêle à feu moyen-vif.',
+    'Y verser les gnocchis crus directement, sans les pocher d’abord, et les laisser dorer 4 min sans y toucher. Ils forment une croûte qui change tout.',
+    'Les retourner et poursuivre 3 min de l’autre côté.',
+    'Ajouter l’ail émincé en lamelles fines et le laisser blondir 1 min — haché, il brûlerait dans une poêle aussi chaude.',
+    'Ajouter les épinards par poignées et les laisser tomber 2 min.',
+    'Verser la crème, mélanger et laisser épaissir 2 min à feu doux.',
+    'Couper le feu, ajouter le parmesan, poivrer généreusement et servir immédiatement.',
+  ], false),
+  R('Escalopes de dinde panées', '🍗', ['rapide'], 2, 25, [
+    '2 escalopes de dinde', '80 g de chapelure', '2 œufs', '50 g de farine',
+    '40 g de parmesan râpé', '1 citron', '3 c. à s. d’huile',
+  ], [
+    'Aplatir les escalopes entre deux feuilles de papier cuisson, à l’aide d’une casserole, jusqu’à 5 mm d’épaisseur. Fines et régulières, elles cuisent vite et restent tendres.',
+    'Les saler et les poivrer sur les deux faces.',
+    'Préparer trois assiettes : farine, œufs battus, chapelure mélangée au parmesan.',
+    'Passer chaque escalope dans la farine en tapotant l’excédent, puis dans l’œuf, puis dans la chapelure en pressant bien. La farine est ce qui fait tenir le reste.',
+    'Laisser reposer 5 min au frais : la panure adhère et ne se décolle pas à la cuisson.',
+    'Chauffer l’huile à feu moyen — trop chaude, la panure brûle avant que la viande soit cuite — et cuire 3 min par face jusqu’à ce qu’elle soit dorée.',
+    'Égoutter sur une grille plutôt que sur du papier : à plat, la panure ramollit par en dessous. Servir avec un quartier de citron.',
+  ], false),
+  R('Omelette aux champignons', '🍳', ['rapide', 'veggie'], 2, 15, [
+    '6 œufs', '250 g de champignons de Paris', '1 échalote', '20 g de beurre',
+    '40 g de parmesan râpé', 'persil',
+  ], [
+    'Essuyer les champignons avec un papier humide plutôt que de les laver : ce sont des éponges, et l’eau absorbée ressort à la cuisson.',
+    'Les émincer et les poêler à feu vif dans la moitié du beurre, 6 min, jusqu’à ce qu’ils aient rendu puis perdu toute leur eau. Saler seulement à la fin.',
+    'Ajouter l’échalote ciselée 2 min, puis réserver le tout.',
+    'Battre les œufs à la fourchette juste assez pour mêler blancs et jaunes, sans les faire mousser. Saler.',
+    'Faire fondre le reste de beurre dans la poêle à feu moyen et verser les œufs.',
+    'Ramener les bords vers le centre à la spatule en inclinant la poêle, jusqu’à ce qu’il ne reste qu’un voile liquide sur le dessus.',
+    'Garnir une moitié de champignons et de parmesan, replier, et faire glisser dans l’assiette. Le centre doit rester baveux : elle finit de cuire dans l’assiette.',
+  ], false),
+  R('Pâtes aux brocolis et parmesan', '🥦', ['rapide', 'veggie'], 2, 20, [
+    '200 g de pâtes', '1 brocoli', '3 gousses d’ail', '60 g de parmesan râpé',
+    '1 piment', '4 c. à s. d’huile d’olive',
+  ], [
+    'Détailler le brocoli en tout petits bouquets. Mettre une grande casserole d’eau bien salée à bouillir.',
+    'Cuire les pâtes et jeter le brocoli dans la même eau 5 min avant la fin : une seule casserole, et le brocoli parfume l’eau de cuisson.',
+    'Pendant ce temps, faire chauffer l’huile à feu doux dans une poêle large avec l’ail en lamelles fines et le piment émietté.',
+    'Laisser blondir 4 min en surveillant : l’ail doit devenir doré pâle. Dès qu’il brunit, il est amer et il faut recommencer.',
+    'Prélever une grande louche d’eau de cuisson avant d’égoutter.',
+    'Verser pâtes et brocolis dans la poêle avec un peu d’eau de cuisson, et faire sauter 2 min à feu vif en écrasant quelques bouquets : ils se défont et nappent les pâtes.',
+    'Hors du feu, ajouter le parmesan et mélanger vivement. Poivrer et servir aussitôt.',
+  ], false),
+  R('Crevettes sautées au gingembre', '🍤', ['rapide'], 2, 20, [
+    '400 g de crevettes', '30 g de gingembre frais', '3 gousses d’ail', '3 c. à s. de sauce soja',
+    '2 oignons nouveaux', '1 citron vert', '2 c. à s. d’huile', 'coriandre',
+  ], [
+    'Décortiquer les crevettes et retirer le boyau noir du dos avec la pointe d’un couteau.',
+    'Les sécher soigneusement au papier absorbant : mouillées, elles cuisent à la vapeur au lieu de saisir.',
+    'Tout préparer avant d’allumer : gingembre et ail râpés, oignons nouveaux en tronçons, sauce soja et jus de citron vert mélangés. Une poêle brûlante ne laisse pas le temps de couper.',
+    'Chauffer l’huile dans une poêle jusqu’à ce qu’elle soit très chaude, puis y déposer les crevettes en une seule couche.',
+    'Les laisser 90 secondes sans y toucher, puis les retourner 1 min. Dès qu’elles sont opaques, elles sont prêtes : une crevette trop cuite devient caoutchouteuse.',
+    'Ajouter l’ail et le gingembre, remuer 30 secondes seulement — ils brûlent en quelques secondes.',
+    'Verser la sauce, laisser réduire 30 secondes, couper le feu. Oignons nouveaux et coriandre par-dessus, servir avec du riz.',
+  ], false),
+  R('Steak haché et poêlée de champignons', '🥩', ['rapide'], 2, 20, [
+    '2 steaks hachés', '300 g de champignons de Paris', '1 échalote', '20 g de beurre',
+    '10 cl de crème liquide', 'persil', '1 c. à s. d’huile',
+  ], [
+    'Sortir les steaks 15 min avant : une viande glacée au centre reste crue dedans quand l’extérieur est déjà cuit.',
+    'Émincer les champignons et les poêler à feu vif dans le beurre, 6 min, sans les remuer la première minute. Saler en fin de cuisson seulement, sinon ils rendent leur eau.',
+    'Ajouter l’échalote ciselée 2 min, puis la crème, et laisser épaissir 2 min. Réserver au chaud.',
+    'Essuyer la poêle et la chauffer très fort avec l’huile.',
+    'Saler les steaks juste avant de les poser — salés à l’avance, ils rendent leur jus — et les cuire 2 min par face pour une cuisson rosée.',
+    'Les laisser reposer 3 min dans une assiette chaude : le jus se répartit au lieu de couler à la première entaille.',
+    'Servir nappé de champignons, avec le persil ciselé et un tour de moulin.',
+  ], false),
+  R('Salade de pâtes au thon et feta', '🥗', ['rapide', 'healthy'], 2, 20, [
+    '200 g de pâtes', '2 boîtes de thon', '120 g de feta', '200 g de tomates cerises',
+    '1/2 concombre', '50 g d’olives noires', '1 citron', '3 c. à s. d’huile d’olive',
+  ], [
+    'Cuire les pâtes 1 min de plus que le temps indiqué : froides, elles raffermissent et une cuisson al dente les rendrait dures.',
+    'Les égoutter et les rincer à l’eau froide pour stopper la cuisson, puis les égoutter à nouveau longuement.',
+    'Les mélanger immédiatement à une cuillerée d’huile d’olive : c’est ce qui les empêche de coller en bloc en refroidissant.',
+    'Couper les tomates cerises en deux et le concombre en demi-rondelles.',
+    'Préparer l’assaisonnement : jus de citron, reste d’huile, sel, poivre, émulsionnés à la fourchette.',
+    'Mélanger pâtes, légumes, thon égoutté et olives à l’assaisonnement.',
+    'Émietter la feta par-dessus au dernier moment, sans mélanger : mélangée, elle se délite et trouble la salade.',
+  ], false),
+  R('Nouilles sautées au poulet', '🍜', ['rapide'], 2, 25, [
+    '200 g de nouilles', '300 g de filets de poulet', '1 carotte', '1 poivron',
+    '3 c. à s. de sauce soja', '20 g de gingembre frais', '2 gousses d’ail', '1 c. à s. de sésame',
+  ], [
+    'Cuire les nouilles, les égoutter et les rincer à l’eau froide pour stopper la cuisson, puis les huiler légèrement.',
+    'Tailler tout avant d’allumer le feu : poulet en lanières fines, carotte en bâtonnets, poivron en lanières. Un wok va trop vite pour couper en cours de route.',
+    'Chauffer la poêle à vide jusqu’à ce qu’elle fume, puis verser l’huile.',
+    'Saisir le poulet en une seule couche, 3 min sans remuer pour qu’il colore, puis 2 min en remuant. Réserver.',
+    'Jeter la carotte 2 min, puis le poivron 2 min : les légumes les plus durs d’abord.',
+    'Ajouter l’ail et le gingembre râpés 30 secondes seulement, puis les nouilles et le poulet.',
+    'Verser la sauce soja sur les parois chaudes de la poêle plutôt que sur les nouilles — elle caramélise au contact du métal. Sauter 1 min, sésame, servir.',
+  ], false),
+  R('Burrata, tomates et basilic', '🍅', ['rapide', 'veggie', 'apero'], 2, 10, [
+    '1 burrata', '400 g de tomates', '4 c. à s. d’huile d’olive', 'basilic',
+    '1 c. à s. de vinaigre balsamique', '4 tranches de pain',
+  ], [
+    'Sortir la burrata du réfrigérateur 20 min avant : froide, elle est ferme et sans goût ; à température, elle devient crémeuse.',
+    'Choisir des tomates mûres et parfumées — le plat n’a que trois ingrédients, chacun se voit.',
+    'Les couper en quartiers épais, les saler et les laisser dégorger 5 min dans une passoire : leur eau diluerait l’assaisonnement.',
+    'Les disposer dans un plat, poivrer, arroser d’huile d’olive et d’un filet de vinaigre balsamique.',
+    'Poser la burrata entière au centre et l’ouvrir d’un coup de couteau au moment de servir : la crème s’échappe et se mêle au jus des tomates.',
+    'Déchirer le basilic à la main plutôt que de le couper — la lame l’oxyde et le noircit.',
+    'Griller les tranches de pain et servir aussitôt, avant que la burrata ne refroidisse.',
+  ], false),
+  R('Galettes de thon à la poêle', '🐟', ['rapide'], 2, 25, [
+    '2 boîtes de thon', '400 g de pommes de terre', '1 œuf', '1 oignon',
+    '40 g de chapelure', 'persil', '1 citron', '3 c. à s. d’huile',
+  ], [
+    'Cuire les pommes de terre épluchées 20 min à l’eau salée, puis les égoutter et les laisser s’assécher 1 min sur le feu éteint.',
+    'Les écraser à la fourchette en gardant des morceaux, et les laisser tiédir — brûlantes, elles cuiraient l’œuf en grumeaux.',
+    'Égoutter le thon très soigneusement en pressant dans la boîte : c’est son huile résiduelle qui fait s’effondrer les galettes.',
+    'Mélanger pommes de terre, thon, œuf, oignon ciselé, persil, zeste de citron, sel et poivre.',
+    'Former des galettes de 2 cm d’épaisseur avec les mains humides, et les laisser reposer 10 min au frais : elles se tiennent beaucoup mieux.',
+    'Les passer dans la chapelure sur les deux faces.',
+    'Cuire 4 min par face à feu moyen dans l’huile chaude, sans les déplacer avant que la croûte soit formée. Servir avec un quartier de citron.',
+  ], false),
+  R('Tofu croustillant sauce soja', '🥡', ['rapide', 'veggie', 'healthy'], 2, 25, [
+    '400 g de tofu', '3 c. à s. de maïzena', '4 c. à s. de sauce soja', '1 c. à s. de miel',
+    '20 g de gingembre frais', '2 gousses d’ail', '1 c. à s. de sésame', '3 c. à s. d’huile',
+  ], [
+    'Égoutter le tofu et le presser 15 min entre deux assiettes lestées d’une boîte de conserve : c’est l’eau qu’il contient qui l’empêche de croustiller.',
+    'Le couper en cubes de 2 cm et les sécher au papier absorbant.',
+    'Les rouler dans la maïzena jusqu’à ce qu’ils soient entièrement blancs, en tapotant l’excédent. C’est ce voile qui forme la croûte.',
+    'Chauffer l’huile dans une poêle à feu moyen-vif et y déposer les cubes en une seule couche, sans qu’ils se touchent.',
+    'Les laisser 3 min sans y toucher avant de les retourner : déplacés trop tôt, ils collent et la croûte reste dans la poêle. Dorer les faces une à une, 10 min au total.',
+    'Mélanger sauce soja, miel, ail et gingembre râpés dans un bol.',
+    'Baisser le feu, verser la sauce et remuer 1 min : elle réduit et laque le tofu. Sésame grillé, et servir immédiatement avec du riz.',
+  ], false),
+  R('Soupe de tomates rôties', '🍅', ['batch', 'veggie', 'healthy'], 4, 50, [
+    '1,2 kg de tomates', '1 oignon', '4 gousses d’ail', '4 c. à s. d’huile d’olive',
+    '50 cl de bouillon de légumes', 'basilic', '1 c. à c. de sucre',
+  ], [
+    'Préchauffer le four à 200 °C. Couper les tomates en deux et les disposer face coupée vers le haut sur une plaque.',
+    'Ajouter l’oignon en quartiers et les gousses d’ail en chemise, arroser d’huile d’olive, saler et saupoudrer du sucre.',
+    'Le sucre n’est pas là pour sucrer : il aide les tomates à caraméliser et compense leur acidité.',
+    'Enfourner 35 min, jusqu’à ce que les bords des tomates soient noircis par endroits — c’est ce qui fait toute la différence avec une soupe de tomates ordinaire.',
+    'Presser les gousses d’ail pour en extraire la pulpe et jeter les peaux.',
+    'Verser le tout dans une casserole avec le bouillon, porter à frémissement 5 min, puis mixer longuement.',
+    'Passer au chinois si on la veut parfaitement lisse. Rectifier sel et poivre, ajouter le basilic déchiré à la main.',
+  ], true),
+  R('Salade tiède de patate douce et pois chiches', '🍠', ['healthy', 'veggie'], 2, 35, [
+    '600 g de patates douces', '400 g de pois chiches', '120 g de feta', '2 c. à c. de cumin',
+    '3 c. à s. d’huile d’olive', '1 citron', 'coriandre', '2 c. à s. de yaourt',
+  ], [
+    'Préchauffer le four à 200 °C, plaque à l’intérieur : les légumes posés sur une plaque déjà brûlante saisissent immédiatement.',
+    'Couper les patates douces en cubes de 2 cm, sans les éplucher si la peau est fine.',
+    'Égoutter, rincer et sécher soigneusement les pois chiches : secs, ils deviennent croustillants ; humides, ils restent mous.',
+    'Mélanger le tout à l’huile, au cumin, du sel et du poivre, puis étaler en une seule couche sans que les morceaux se chevauchent.',
+    'Rôtir 25 min en secouant la plaque à mi-cuisson.',
+    'Mélanger le yaourt au jus d’un demi-citron, du sel et du poivre pour une sauce rapide.',
+    'Dresser les légumes encore tièdes, napper de sauce, émietter la feta et parsemer de coriandre. Tiède plutôt que chaud : les saveurs ressortent.',
+  ], false),
+  R('Poêlée de légumes d’hiver au cumin', '🥕', ['batch', 'veggie', 'healthy'], 4, 35, [
+    '4 carottes', '3 panais', '1 courge butternut', '2 oignons rouges',
+    '2 c. à c. de cumin', '3 c. à s. d’huile d’olive', 'persil', '1 citron',
+  ], [
+    'Couper tous les légumes en morceaux de taille comparable, 2 cm environ : des tailles inégales donnent un mélange à moitié cru et à moitié en purée.',
+    'Chauffer l’huile dans une grande poêle à feu vif.',
+    'Y jeter carottes et panais d’abord, ce sont les plus longs à cuire, et les laisser colorer 8 min en remuant peu.',
+    'Ajouter la courge et les oignons rouges, poursuivre 8 min.',
+    'Saler seulement maintenant : salés dès le départ, les légumes rendent leur eau et bouillent au lieu de dorer.',
+    'Ajouter le cumin et remuer 1 min pour qu’il grille dans le gras chaud.',
+    'Couvrir et laisser 6 min à feu doux pour finir la cuisson à cœur. Finir au jus de citron et au persil, hors du feu.',
+  ], true),
+  R('Gâteau au chocolat fondant', '🍫', ['sucre'], 8, 45, [
+    '200 g de chocolat noir', '150 g de beurre', '150 g de sucre', '4 œufs',
+    '60 g de farine', '1 pincée de sel',
+  ], [
+    'Préchauffer le four à 180 °C et chemiser un moule rond de papier cuisson.',
+    'Faire fondre le chocolat et le beurre au bain-marie, à feu doux, sans que l’eau touche le fond du bol et sans la faire bouillir.',
+    'Laisser tiédir 5 min — versé brûlant sur les œufs, le chocolat les cuirait.',
+    'Fouetter les œufs avec le sucre et le sel pendant 4 min, jusqu’à ce que le mélange blanchisse et fasse un ruban en retombant. C’est l’air incorporé ici qui donne la texture.',
+    'Incorporer le chocolat tiédi en trois fois, à la spatule, en soulevant la masse du bas vers le haut.',
+    'Ajouter la farine tamisée et mélanger le moins possible : il ne doit plus y avoir de traces blanches, pas davantage.',
+    'Enfourner 22 min seulement. Le centre doit encore trembler et un couteau en ressortir humide — c’est en refroidissant qu’il devient fondant.',
+  ], true),
+  R('Pommes au four', '🍎', ['sucre', 'healthy'], 4, 45, [
+    '4 pommes', '40 g de beurre', '4 c. à s. de miel', '60 g de noix',
+    '1 c. à c. de cannelle', '2 c. à s. de sucre roux',
+  ], [
+    'Préchauffer le four à 180 °C. Choisir des pommes fermes, qui tiennent à la cuisson plutôt que de s’affaisser.',
+    'Les évider avec un vide-pomme ou un petit couteau, sans percer le fond : le fond retient le beurre et le miel pendant la cuisson.',
+    'Inciser légèrement la peau tout autour, à mi-hauteur. Sans cette entaille, la peau éclate et la pomme se défait.',
+    'Concasser les noix et les mélanger au beurre mou, au miel, au sucre roux et à la cannelle.',
+    'Garnir généreusement le creux de chaque pomme de ce mélange.',
+    'Les ranger dans un plat, verser un fond d’eau — deux cuillerées suffisent — pour qu’elles n’attachent pas.',
+    'Enfourner 35 min en arrosant deux fois avec le jus du plat. La pointe du couteau doit entrer sans résistance. Servir tiède.',
+  ], true),
 ];
 
 /** Correspondance vers les catégories fournies au départ. */

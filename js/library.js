@@ -46,6 +46,7 @@ export function buildRecipe(entry) {
     steps: [...entry.steps],
     categoryIds: [],
     notes: '',
+    ...(entry.garde === undefined ? {} : { garde: entry.garde }),
   };
 }
 

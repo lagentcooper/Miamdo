@@ -159,7 +159,11 @@ function filtrer(pool, criteres, minimum) {
  * qu'une pizza, un brownie ou une compote. Or trois pizzas au réfrigérateur ne
  * font pas trois dîners. Ce qui compte ici, c'est que le plat se réchauffe.
  */
-export function tientLaSemaine({ recipe }) {
+export function tientLaSemaine({ recipe, entry }) {
+  // le catalogue le dit explicitement : on ne devine pas par-dessus
+  const declare = entry?.garde ?? recipe.garde;
+  if (typeof declare === 'boolean') return declare ? 1 : -1;
+
   const nom = normalize(recipe.name);
   const court = (recipe.time || 0) <= 15;
   // un plat qui se garde bien mais se fait en un quart d'heure — une soupe

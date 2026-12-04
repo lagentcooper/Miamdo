@@ -4,6 +4,59 @@ Le numéro affiché dans **Réglages** (et dans la colonne latérale sur grand �
 correspond à celui de `js/version.js`. Le cache hors ligne (`sw.js`) porte le même
 numéro : le changer suffit à faire récupérer la nouvelle version à l'app installée.
 
+## 1.11.0 — 46 recettes de plus, et le batch cooking déclaré
+
+Le catalogue passe de **114 à 160 recettes**, et chacune dit maintenant explicitement si
+elle se réchauffe ou non.
+
+### Les nouvelles recettes
+
+Quarante-six, réparties pour nourrir les deux usages de l'assistant de menu :
+
+- **Mijotés et plats qui tiennent la semaine** — poulet chasseur, curry de bœuf au lait de
+  coco, chili de dinde aux haricots noirs, soupe de pois cassés, lentilles aux saucisses
+  fumées, mijoté de porc au cidre, keftas d'agneau, haricots blancs au chorizo, pot-au-feu,
+  paella express, blanquette de poulet, chou farci…
+- **Gratins et plats au four** — gratin de poireaux au jambon, gratin de patates douces,
+  parmentier de poisson, lasagnes épinards-feta, tian provençal, gratin de brocolis, riz au
+  four, pain de viande, boulettes de dinde…
+- **Plats de poêle, à manger sur le moment** — gnocchis poêlés aux épinards, escalopes
+  panées, omelette aux champignons, pâtes aux brocolis, crevettes au gingembre, nouilles
+  sautées, burrata-tomates, galettes de thon, tofu croustillant…
+
+**Fromages** : les nouvelles recettes s'en tiennent au parmesan, à l'emmental, à la feta, à
+la burrata et à la mozzarella. Aucun autre. Les recettes plus anciennes qui en contiennent
+restent au catalogue — pour les écarter, **Réglages → Préférences alimentaires → ingrédients
+bannis** suffit : le carnet les signale et l'assistant ne les propose plus.
+
+### Le batch cooking n'est plus deviné
+
+Chaque recette du catalogue porte désormais un drapeau **`garde`** explicite : le plat se
+réchauffe-t-il sur plusieurs jours, oui ou non. **Les 160 recettes sont étiquetées**, y
+compris les 114 anciennes, dont 36 tombaient jusqu'ici dans un « entre deux » tranché par un
+vocabulaire approximatif.
+
+L'assistant lit ce drapeau en premier, et ne retombe sur son vocabulaire que pour les
+recettes collées par l'utilisateur, qui n'en ont pas.
+
+Sur 128 plats, **81 se réchauffent** et 47 se mangent sur le moment. Au-delà de trois repas
+par cuisson, les seconds restent écartés — vérifié sur quarante compositions.
+
+### Ce que ça change pour les propositions
+
+| Diversité sur 60 compositions | 1.10.1 | 1.11.0 |
+|---|---|---|
+| 1 cuisson (bloc de 6 repas) | 15 | **18** |
+| 2 cuissons (blocs de 3) | 22 | **29** |
+| 6 cuissons (blocs de 1) | 55 | **69** |
+
+Patates douces, panais, pois cassés, haricots noirs et estragon rejoignent le barème de prix
+et la table nutritionnelle. Les 160 recettes sont chiffrées de bout en bout, sans un seul
+ingrédient hors barème.
+
+Un fichier **`TODO.md`** tient désormais le suivi entre deux sessions : règles permanentes
+(fromages, batch cooking), chantiers ouverts et rappels de procédure.
+
 ## 1.10.1 — l'assistant de menu varie enfin
 
 Trois reproches, tous fondés.
