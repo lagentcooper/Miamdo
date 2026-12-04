@@ -85,8 +85,9 @@ que l'ordinateur soit allumé. Pratique pour essayer, pas pour tous les jours.
 - Les propositions sont **tirées au sort parmi les mieux notées**, pas figées : « Proposer
   autre chose » donne vraiment autre chose, et chaque emplacement retient ce qu'il t'a déjà
   montré. Ce que tu as mangé dans les trois dernières semaines est défavorisé
-- Au-delà de trois repas par cuisson, l'app n'écarte **que des plats qui se réchauffent** :
-  pas de pizza ni de salade pour tenir la semaine
+- Au-delà de trois repas par cuisson, l'app ne retient **que des plats qui se réchauffent** :
+  pas de pizza ni de salade pour tenir la semaine. Chaque recette du catalogue le déclare,
+  ce n'est pas deviné
 - **Batch cooking** : cuisine la quiche pour 6 une seule fois, l'app étale les portions sur
   les jours suivants. Le jour de cuisson porte les courses, les autres sont des *restes* —
   ni rachetés, ni recomptés dans le budget, mais bien comptés côté nutrition
@@ -171,7 +172,7 @@ que l'ordinateur soit allumé. Pratique pour essayer, pas pour tous les jours.
   laquelle l'ingrédient appartient. Les ingrédients d'une même partie sont rassemblés et
   affichés sous leur propre sous-titre. Une parenthèse qui n'apparaît qu'une fois, comme
   `(400 g)` ou `(râpé)`, reste dans le nom
-- 💡 **Parcourir des idées** : bibliothèque de 114 recettes filtrable par **catégorie**,
+- 💡 **Parcourir des idées** : bibliothèque de 160 recettes filtrable par **catégorie**,
   **temps** (20 / 45 min max) et **budget** (2 / 4 € par personne max), avec le coût
   estimé affiché avant l'ajout
 - 📋 Le collage accepte **plusieurs recettes d'un coup** : le texte est découpé
@@ -228,7 +229,7 @@ js/
   weekstate.js          semaine affichée, partagée entre les vues
   data/seed.js          catégories et recettes de démarrage
   data/prices.js        barème de prix indicatif, relevé sur ticket
-  data/library.js       bibliothèque de 114 idées de recettes
+  data/library.js       bibliothèque de 160 idées de recettes
   data/moods.js         les envies, et comment on les devine d’une recette
   data/nutrition.js     table de composition (225 aliments)
   data/staples.js       basiques supposés toujours présents

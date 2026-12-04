@@ -4,6 +4,104 @@ Le numéro affiché dans **Réglages** (et dans la colonne latérale sur grand �
 correspond à celui de `js/version.js`. Le cache hors ligne (`sw.js`) porte le même
 numéro : le changer suffit à faire récupérer la nouvelle version à l'app installée.
 
+## 1.11.0 — 46 recettes de plus, et le batch cooking déclaré
+
+Le catalogue passe de **114 à 160 recettes**, et chacune dit maintenant explicitement si
+elle se réchauffe ou non.
+
+### Les nouvelles recettes
+
+Quarante-six, réparties pour nourrir les deux usages de l'assistant de menu :
+
+- **Mijotés et plats qui tiennent la semaine** — poulet chasseur, curry de bœuf au lait de
+  coco, chili de dinde aux haricots noirs, soupe de pois cassés, lentilles aux saucisses
+  fumées, mijoté de porc au cidre, keftas d'agneau, haricots blancs au chorizo, pot-au-feu,
+  paella express, blanquette de poulet, chou farci…
+- **Gratins et plats au four** — gratin de poireaux au jambon, gratin de patates douces,
+  parmentier de poisson, lasagnes épinards-feta, tian provençal, gratin de brocolis, riz au
+  four, pain de viande, boulettes de dinde…
+- **Plats de poêle, à manger sur le moment** — gnocchis poêlés aux épinards, escalopes
+  panées, omelette aux champignons, pâtes aux brocolis, crevettes au gingembre, nouilles
+  sautées, burrata-tomates, galettes de thon, tofu croustillant…
+
+**Fromages** : les nouvelles recettes s'en tiennent au parmesan, à l'emmental, à la feta, à
+la burrata et à la mozzarella. Aucun autre. Les recettes plus anciennes qui en contiennent
+restent au catalogue — pour les écarter, **Réglages → Préférences alimentaires → ingrédients
+bannis** suffit : le carnet les signale et l'assistant ne les propose plus.
+
+### Le batch cooking n'est plus deviné
+
+Chaque recette du catalogue porte désormais un drapeau **`garde`** explicite : le plat se
+réchauffe-t-il sur plusieurs jours, oui ou non. **Les 160 recettes sont étiquetées**, y
+compris les 114 anciennes, dont 36 tombaient jusqu'ici dans un « entre deux » tranché par un
+vocabulaire approximatif.
+
+L'assistant lit ce drapeau en premier, et ne retombe sur son vocabulaire que pour les
+recettes collées par l'utilisateur, qui n'en ont pas.
+
+Sur 128 plats, **81 se réchauffent** et 47 se mangent sur le moment. Au-delà de trois repas
+par cuisson, les seconds restent écartés — vérifié sur quarante compositions.
+
+### Ce que ça change pour les propositions
+
+| Diversité sur 60 compositions | 1.10.1 | 1.11.0 |
+|---|---|---|
+| 1 cuisson (bloc de 6 repas) | 15 | **18** |
+| 2 cuissons (blocs de 3) | 22 | **29** |
+| 6 cuissons (blocs de 1) | 55 | **69** |
+
+Patates douces, panais, pois cassés, haricots noirs et estragon rejoignent le barème de prix
+et la table nutritionnelle. Les 160 recettes sont chiffrées de bout en bout, sans un seul
+ingrédient hors barème.
+
+Un fichier **`TODO.md`** tient désormais le suivi entre deux sessions : règles permanentes
+(fromages, batch cooking), chantiers ouverts et rappels de procédure.
+
+### Le barème de prix était 20 % trop bas
+
+Deuxième ticket de caisse confronté au barème — Intermarché Toulouse Minimes, 25 articles,
+51,41 €. Le panier reconstitué dans l'app donnait **40,90 € pour 51,00 € réellement payés,
+soit −20 %**.
+
+La cause est structurelle : le barème était calé sur des premiers prix, alors que les
+courses sont faites en marques (Garofalo, Mutti, Polli, Florette, Tipiak, Fiorini).
+
+Relevés au **prix au kilo imprimé** ou au **poids figurant sur le libellé**, donc certains :
+
+| | avant | après |
+|---|---|---|
+| Bœuf haché *(300 g à 5,90 €)* | 16,25 €/kg | **19,65 €/kg** |
+| Gingembre *(prix/kg imprimé)* | 6,90 €/kg | **5,99 €/kg** |
+| Œufs *(6 à 1,58 €)* | 0,38 €/pièce | **0,27 €/pièce** |
+
+Relevés au **format usuel de la marque** :
+
+| | avant | après |
+|---|---|---|
+| Pâtes | 1,75 €/kg | **3,60 €/kg** |
+| Épinards frais | 8,50 €/kg | **15,50 €/kg** |
+| Tomates pelées | 1,75 €/kg | **3,30 €/kg** |
+| Pâtes fraîches farcies | 5,95 €/kg | **8,55 €/kg** |
+| Haricots rouges | 2,60 €/kg | **3,60 €/kg** |
+| Jus de fruits | 1,60 €/l | **2,50 €/l** |
+| Champignons | 5,50 €/kg | **6,35 €/kg** |
+| Chapelure | 3,20 €/kg | **2,50 €/kg** |
+| Brioche | 6,50 €/kg | **4,20 €/kg** |
+| Vin | 6,50 €/l | **5,30 €/l** |
+
+Après correction, le même panier tombe à **−3 %**.
+
+Deux appariements faux trouvés en chemin, tous deux silencieux :
+
+- **« Jus d'orange » était chiffré au prix des oranges au kilo.** La correspondance retient
+  la clé la plus longue : `orange` l'emportait sur `jus`. Trois clés explicites — jus
+  d'orange, de pomme, de raisin — règlent le cas
+- **« Ail semoule » tombait sur `semoule`**, c'est-à-dire du couscous à 1,90 €/kg, pour un
+  pot d'épice à 27 €/kg
+
+Médiane du catalogue : 1,92 → **2,05 €/portion**. Les 160 recettes restent chiffrées de bout
+en bout.
+
 ## 1.10.1 — l'assistant de menu varie enfin
 
 Trois reproches, tous fondés.

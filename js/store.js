@@ -50,6 +50,9 @@ export function normalizeRecipe(recipe) {
     notes: recipe.notes || '',
     steps: Array.isArray(recipe.steps) ? recipe.steps.filter(Boolean) : [],
     ingredients: (recipe.ingredients || []).map(normalizeIngredient),
+    // le plat se réchauffe-t-il plusieurs jours ? renseigné par le catalogue,
+    // deviné pour une recette collée (voir `tientLaSemaine`)
+    ...(typeof recipe.garde === 'boolean' ? { garde: recipe.garde } : {}),
     createdAt: recipe.createdAt || Date.now(),
     updatedAt: recipe.updatedAt || Date.now(),
   };
