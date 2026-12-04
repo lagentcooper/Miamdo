@@ -13,7 +13,7 @@ import { recipeNutrition } from './nutrition.js';
 import { checkRecipe, dietActive } from './diet.js';
 import {
   MOOD_KEYWORDS, COOKING_WORDS, OVEN_WORDS, MOOD_CONFLICTS,
-  NON_PLATS, NON_PLATS_CATS, NON_PLATS_NOMS,
+  NON_PLATS, NON_PLATS_CATS, NON_PLATS_NOMS, GARDE_BIEN, GARDE_MAL,
 } from './data/moods.js';
 
 /* ------------------------------------------------------------------ humeurs */
@@ -151,26 +151,35 @@ function filtrer(pool, criteres, minimum) {
 
 /* -------------------------------------------------------------- notation */
 
-/* Mots de recettes qui se mangent sur le moment : elles ne tiennent pas trois
-   jours au réfrigérateur, et n'ont donc rien à faire en tête d'un gros bloc. */
-const SE_MANGE_AUSSITOT = ['salade', 'toast', 'tartine', 'croque', 'omelette',
-  'papillote', 'poelee', 'oeufs', 'sandwich', 'wrap', 'burger', 'frite', 'gaufre'];
-
 /**
  * Aptitude d'une recette au batch cooking, entre -1 et +1.
- * Un mijoté se réchauffe et se bonifie ; une salade de chèvre chaud, non.
+ *
+ * On ne se fie PAS à la catégorie « Batch cooking » du carnet : elle dit qu'une
+ * recette se fait en grande quantité, et contient aussi bien un bourguignon
+ * qu'une pizza, un brownie ou une compote. Or trois pizzas au réfrigérateur ne
+ * font pas trois dîners. Ce qui compte ici, c'est que le plat se réchauffe.
  */
-export function tientLaSemaine({ recipe, entry }) {
+export function tientLaSemaine({ recipe }) {
+  const nom = normalize(recipe.name);
+  const court = (recipe.time || 0) <= 15;
+  // un plat qui se garde bien mais se fait en un quart d'heure — une soupe
+  // express — reste éligible sans être un premier choix pour trois repas
+  if (GARDE_BIEN.some((m) => contientMot(nom, m))) return court ? 0.4 : 1;
+  if (GARDE_MAL.some((m) => contientMot(nom, m))) return -1;
+
+  // à défaut de nom parlant : un plat long et réconfortant se réchauffe, un
+  // plat très court ou cru se mange sur le moment
   let note = 0;
-  if (entry?.cats?.includes('batch') || recipe.categoryIds?.includes('cat_batch')) note += 1;
-  if ((recipe.time || 0) >= 45) note += 0.5;
   const humeurs = moodsOf(recipe);
+  if ((recipe.time || 0) >= 45) note += 0.4;
   if (humeurs.includes('reconfort')) note += 0.3;
   if (humeurs.includes('crue')) note -= 0.8;
-  const nom = normalize(recipe.name);
-  if (SE_MANGE_AUSSITOT.some((m) => contientMot(nom, m))) note -= 0.7;
+  if ((recipe.time || 0) <= 15) note -= 0.3;
   return Math.max(-1, Math.min(1, note));
 }
+
+/** Au-delà de ce nombre de repas, un plat qui se garde mal est écarté. */
+const BLOC_EXIGEANT = 3;
 
 /** Note d'une recette, entre 0 et 1, au vu des critères et de ce qui est déjà pris. */
 function noter(candidat, criteres, dejaPris, tailleBloc = 1) {
@@ -192,6 +201,11 @@ function noter(candidat, criteres, dejaPris, tailleBloc = 1) {
   if (candidat.source === 'carnet') note += 0.08;
   if (recipe.favorite) note += 0.10;
 
+  // déjà mangé dans les semaines qui précèdent : on n'interdit pas, on refroidit
+  if (criteres.recentesSet?.size && criteres.recentesSet.has(normalize(recipe.name))) {
+    note -= 0.35;
+  }
+
   if (criteres.variete && dejaPris.length) {
     const principal = mainIngredient(recipe);
     const deja = dejaPris.map((c) => mainIngredient(c.recipe));
@@ -209,6 +223,48 @@ function noter(candidat, criteres, dejaPris, tailleBloc = 1) {
 
   if (dejaPris.some((c) => c.recipe.name === recipe.name)) note = -1;
   return note;
+}
+
+/* --------------------------------------------------------------- tirage */
+
+/**
+ * Choisit une recette parmi les mieux notées — en tirant au sort, pas en
+ * prenant toujours la première.
+ *
+ * Un `argmax` rendait l'assistant parfaitement prévisible : « Proposer autre
+ * chose » reproposait le même menu, et le remplacement d'un plat faisait
+ * l'aller-retour entre deux recettes. On tire donc parmi la tête du
+ * classement, avec un poids qui reste très favorable aux meilleures.
+ */
+function tirer(candidats, criteres, dejaPris, tailleBloc) {
+  const notes = [];
+  for (const c of candidats) {
+    const note = noter(c, criteres, dejaPris, tailleBloc);
+    if (note > -1) notes.push({ c, note });
+  }
+  if (!notes.length) return null;
+  notes.sort((a, b) => b.note - a.note);
+
+  // au moins huit prétendants, au plus un quart du vivier : assez pour varier,
+  // trop peu pour tomber sur un plat qui ne colle pas aux critères
+  const tete = notes.slice(0, Math.max(8, Math.min(24, Math.ceil(notes.length * 0.25))));
+  const plancher = tete[tete.length - 1].note;
+  const poids = tete.map((x) => ((x.note - plancher) + 0.15) ** 2);
+  const total = poids.reduce((a, b) => a + b, 0);
+
+  let tirage = Math.random() * total;
+  for (let i = 0; i < tete.length; i += 1) {
+    tirage -= poids[i];
+    if (tirage <= 0) return tete[i].c;
+  }
+  return tete[0].c;
+}
+
+/** Vivier utilisable pour un bloc : un gros bloc exclut ce qui se garde mal. */
+function vivierPourBloc(pool, taille) {
+  if (taille < BLOC_EXIGEANT) return pool;
+  const gardent = pool.filter((c) => tientLaSemaine(c) >= 0);
+  return gardent.length >= 4 ? gardent : pool;
 }
 
 /* ------------------------------------------------------- répartition des jours */
@@ -239,10 +295,12 @@ export function composeMenu(creneaux, criteres = {}) {
     variete: true,
     humeurs: [],
     dejaPlanifiees: [],
+    recentes: [],
     portions: getState().settings.defaultServings || 1,
     ...criteres,
   };
   k.humeurs = k.humeurs || [];
+  k.recentesSet = new Set((k.recentes || []).map((r) => normalize(r.name || r)));
   // ce qui est déjà au planning sur la période compte comme « déjà pris » :
   // sans cela, l'assistant reproposait la carbonara du mercredi pour le mardi
   const contexte = (k.dejaPlanifiees || []).map((recipe) => ({ recipe, source: 'carnet' }));
@@ -253,27 +311,36 @@ export function composeMenu(creneaux, criteres = {}) {
   const blocsTaille = repartir(repas, k.cuissons);
   const { pool, relaches } = filtrer(candidatePool(), k, blocsTaille.length);
 
-  const choisies = [];
-  for (let i = 0; i < blocsTaille.length; i += 1) {
-    let meilleur = null;
-    let meilleureNote = -Infinity;
-    for (const candidat of pool) {
-      const note = noter(candidat, k, [...contexte, ...choisies], blocsTaille[i]);
-      if (note > meilleureNote) { meilleureNote = note; meilleur = candidat; }
-    }
-    if (!meilleur) break;
-    choisies.push(meilleur);
+  // les plus gros blocs sont servis en premier : ce sont eux qui ont le moins
+  // de candidats acceptables, autant leur laisser le choix
+  const ordre = blocsTaille.map((t, i) => i).sort((a, b) => blocsTaille[b] - blocsTaille[a]);
+  const choisies = new Array(blocsTaille.length).fill(null);
+  for (const i of ordre) {
+    const prises = choisies.filter(Boolean);
+    const vivier = vivierPourBloc(pool, blocsTaille[i]);
+    const pick = tirer(vivier, k, [...contexte, ...prises], blocsTaille[i]);
+    if (!pick) continue;
+    choisies[i] = pick;
   }
+  // un bloc sans candidat disparaît avec sa taille : sans cela les recettes
+  // seraient décalées d'un cran par rapport aux blocs
+  const retenues = [];
+  const taillesRetenues = [];
+  choisies.forEach((c, i) => {
+    if (!c) return;
+    retenues.push(c);
+    taillesRetenues.push(blocsTaille[i]);
+  });
 
-  let blocs = monter(choisies, blocsTaille, creneaux, k);
-  if (k.budgetMax) blocs = tenirLeBudget(blocs, pool, blocsTaille, creneaux, k, contexte);
+  let blocs = monter(retenues, taillesRetenues, creneaux, k);
+  if (k.budgetMax) blocs = tenirLeBudget(blocs, pool, taillesRetenues, creneaux, k, contexte);
 
   return {
     blocs,
     repas: blocs.flatMap((b) => b.repas),
     stats: resumer(blocs, creneaux.length),
     relaches,
-    manque: Math.max(0, blocsTaille.length - choisies.length),
+    manque: Math.max(0, blocsTaille.length - retenues.length),
   };
 }
 
@@ -340,8 +407,9 @@ function tenirLeBudget(blocs, pool, blocsTaille, creneaux, k, contexte = []) {
 /** Remplace un seul bloc par la meilleure autre recette disponible. */
 export function remplacerBloc(resultat, index, creneaux, criteres = {}) {
   const k = { cuissons: resultat.blocs.length, portions: getState().settings.defaultServings || 1,
-    humeurs: [], variete: true, dejaPlanifiees: [], ...criteres };
+    humeurs: [], variete: true, dejaPlanifiees: [], recentes: [], ...criteres };
   k.humeurs = k.humeurs || [];
+  k.recentesSet = new Set((k.recentes || []).map((r) => normalize(r.name || r)));
   const contexte = (k.dejaPlanifiees || []).map((recipe) => ({ recipe, source: 'carnet' }));
   const blocsTaille = resultat.blocs.map((b) => b.repas.length);
   const { pool } = filtrer(candidatePool(), k, blocsTaille.length);
@@ -349,17 +417,31 @@ export function remplacerBloc(resultat, index, creneaux, criteres = {}) {
     ...resultat.blocs.filter((_, i) => i !== index).map((b) => ({ recipe: b.recipe, source: b.source }))];
 
   const taille = blocsTaille[index] || 1;
-  const suivant = pool
-    .filter((c) => !resultat.blocs.some((b) => b.recipe.name === c.recipe.name))
-    .filter((c) => !contexte.some((x) => x.recipe.name === c.recipe.name))
-    .sort((a, b) => noter(b, k, autres, taille) - noter(a, k, autres, taille))[0];
+
+  // mémoire des plats déjà montrés à cette place : sans elle, le remplacement
+  // faisait l'aller-retour entre les deux mieux notés, indéfiniment
+  const vus = (resultat.vus || resultat.blocs.map(() => [])).map((v) => [...v]);
+  vus[index] = [...new Set([...(vus[index] || []), resultat.blocs[index].recipe.name])];
+
+  const libres = (exclus) => vivierPourBloc(pool, taille)
+    .filter((c) => !exclus.includes(c.recipe.name))
+    .filter((c) => !autres.some((x) => x.recipe.name === c.recipe.name));
+
+  let dispo = libres(vus[index]);
+  if (!dispo.length) {
+    // tout le vivier a défilé : on repart d'un tour neuf
+    vus[index] = [resultat.blocs[index].recipe.name];
+    dispo = libres(vus[index]);
+  }
+  const suivant = tirer(dispo, k, autres, taille);
   if (!suivant) return resultat;
+  vus[index].push(suivant.recipe.name);
 
   const choisies = resultat.blocs.map((b, i) => (i === index
     ? { recipe: suivant.recipe, source: suivant.source, entry: suivant.entry }
     : { recipe: b.recipe, source: b.source, entry: b.entry }));
   const blocs = monter(choisies, blocsTaille, creneaux, k);
-  return { ...resultat, blocs, repas: blocs.flatMap((b) => b.repas), stats: resumer(blocs, creneaux.length) };
+  return { ...resultat, vus, blocs, repas: blocs.flatMap((b) => b.repas), stats: resumer(blocs, creneaux.length) };
 }
 
 /* ----------------------------------------------------------------- résumé */

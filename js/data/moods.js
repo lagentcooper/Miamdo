@@ -62,3 +62,25 @@ export const NON_PLATS = ['sauces', 'sucre', 'apero'];
 export const NON_PLATS_CATS = ['cat_sauces', 'cat_sucre', 'cat_apero'];
 export const NON_PLATS_NOMS = ['sauce', 'vinaigrette', 'pesto', 'mayonnaise', 'aioli',
   'coulis', 'houmous', 'tapenade', 'guacamole', 'tzatziki', 'caviar d’aubergine'];
+
+/* ------------------------------------------------- aptitude au batch cooking */
+
+/* La catégorie « Batch cooking » du carnet dit qu'une recette se fait en grande
+   quantité — elle contient aussi bien un bourguignon qu'un brownie ou une pizza.
+   Ce n'est donc pas le bon signal pour savoir si un plat SE RÉCHAUFFE pendant
+   trois jours. Ces deux listes-là le disent, sur le nom du plat. */
+
+/** Plats qui se gardent et se réchauffent, voire se bonifient. */
+export const GARDE_BIEN = ['mijot', 'bourguignon', 'blanquette', 'daube', 'goulash',
+  'navarin', 'cassoulet', 'ragout', 'pot-au-feu', 'osso', 'tajine', 'curry', 'dahl',
+  'chili', 'soupe', 'veloute', 'potage', 'gratin', 'lasagne', 'hachis', 'parmentier',
+  'moussaka', 'bolognaise', 'couscous', 'boulette', 'carbonade', 'colombo', 'paella',
+  'ratatouille', 'farcie', 'farcis', 'tourte', 'terrine', 'confit', 'braise',
+  'estouffade', 'bourguignonne', 'pot pie', 'sauté', 'saute', 'compote'];
+
+/** Plats qui se mangent sur le moment : ils ne passent pas trois jours au frais. */
+export const GARDE_MAL = ['pizza', 'salade', 'omelette', 'croque', 'wrap', 'sandwich',
+  'burger', 'frite', 'gaufre', 'pancake', 'crepe', 'papillote', 'poelee', 'tartine',
+  'toast', 'oeuf', 'steak', 'fish and chips', 'galette', 'quesadilla', 'taboule',
+  'carpaccio', 'poke', 'tartare', 'souffle', 'bruschetta', 'club', 'panini', 'fajita',
+  'taco', 'burrito', 'pad thai', 'wok', 'sushi', 'bowl', 'nuggets', 'tempura'];

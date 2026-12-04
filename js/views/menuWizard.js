@@ -93,6 +93,27 @@ export function openMenuWizard(isoList, { onDone } = {}) {
     return [...vues.values()];
   }
 
+  /**
+   * Recettes mangées dans les trois semaines qui précèdent. Elles ne sont pas
+   * interdites, seulement défavorisées : c'est ce qui évite de retomber sur le
+   * même plat d'une semaine sur l'autre.
+   */
+  function recemmentMangees() {
+    const retenus = creneauxRetenus();
+    if (!retenus.length) return [];
+    const debut = isoDate(new Date(`${retenus[0].dayIso}T12:00:00`).getTime() - 21 * 86400000);
+    const fin = retenus[0].dayIso;
+    const vues = new Map();
+    for (const [jour, entrees] of Object.entries(store.getState().plan)) {
+      if (jour < debut || jour >= fin) continue;
+      for (const e of entrees) {
+        const r = store.getRecipe(e.recipeId);
+        if (r) vues.set(r.id, r);
+      }
+    }
+    return [...vues.values()];
+  }
+
   /* ------------------------------------------------------------- critères */
 
   function vueCriteres() {
@@ -199,11 +220,16 @@ export function openMenuWizard(isoList, { onDone } = {}) {
       <button type="button" class="btn btn-primary btn-block" data-composer ${aucun ? 'disabled' : ''}>
         ${icon('sparkles')} Composer le menu
       </button>`;
-
-    lierCriteres();
   }
 
-  function lierCriteres() {
+  /**
+   * Les écouteurs sont posés UNE FOIS à l'ouverture, pas à chaque rendu :
+   * `delegate` ajoute un écouteur sans dédoublonner, et le corps de la feuille
+   * est le même nœud d'un rendu à l'autre. Ils s'empilaient donc à chaque clic.
+   * Ils sont délégués par sélecteur, ils survivent très bien au remplacement du
+   * contenu.
+   */
+  function lierTout() {
     const body = api.body;
     const redraw = () => { recalculerLibres(); vueCriteres(); };
 
@@ -247,9 +273,22 @@ export function openMenuWizard(isoList, { onDone } = {}) {
       haptic();
       vueCriteres();
     });
-    body.querySelector('[data-composer]')?.addEventListener('click', () => {
-      haptic(12);
-      composer();
+    delegate(body, '[data-composer]', 'click', () => { haptic(12); composer(); });
+
+    delegate(body, '[data-swap]', 'click', (e, el) => {
+      haptic();
+      resultat = remplacerBloc(resultat, Number(el.dataset.swap), creneauxRetenus(), {
+        cuissons: k.cuissons, humeurs: k.humeurs, variete: k.variete,
+        placard: k.placard, tempsMax: k.tempsMax, portions: k.portions,
+        dejaPlanifiees: dejaPlanifiees(), recentes: recemmentMangees(),
+      });
+      vueProposition();
+    });
+    delegate(body, '[data-recomposer]', 'click', () => { haptic(); composer(); });
+    delegate(body, '[data-valider]', 'click', valider);
+    delegate(body, '[data-retour]', 'click', () => {
+      api.setTitle('Composer un menu');
+      vueCriteres();
     });
   }
 
@@ -264,6 +303,7 @@ export function openMenuWizard(isoList, { onDone } = {}) {
       variete: k.variete,
       humeurs: k.humeurs,
       dejaPlanifiees: dejaPlanifiees(),
+      recentes: recemmentMangees(),
       portions: k.portions,
     });
     vueProposition();
@@ -278,7 +318,6 @@ export function openMenuWizard(isoList, { onDone } = {}) {
           envie, ou de couvrir moins de repas.
         </div>
         <button type="button" class="btn btn-block" data-retour>${icon('left')} Changer les critères</button>`;
-      api.body.querySelector('[data-retour]').addEventListener('click', vueCriteres);
       return;
     }
 
@@ -342,21 +381,6 @@ export function openMenuWizard(isoList, { onDone } = {}) {
         ${icon('left')} Changer les critères
       </button>`;
 
-    delegate(api.body, '[data-swap]', 'click', (e, el) => {
-      haptic();
-      resultat = remplacerBloc(resultat, Number(el.dataset.swap), creneauxRetenus(), {
-        cuissons: k.cuissons, humeurs: k.humeurs, variete: k.variete,
-        placard: k.placard, tempsMax: k.tempsMax, portions: k.portions,
-        dejaPlanifiees: dejaPlanifiees(),
-      });
-      vueProposition();
-    });
-    api.body.querySelector('[data-recomposer]').addEventListener('click', () => { haptic(); composer(); });
-    api.body.querySelector('[data-retour]').addEventListener('click', () => {
-      api.setTitle('Composer un menu');
-      vueCriteres();
-    });
-    api.body.querySelector('[data-valider]').addEventListener('click', valider);
   }
 
   function valider() {
@@ -381,6 +405,7 @@ export function openMenuWizard(isoList, { onDone } = {}) {
     leftLabel: 'Fermer',
     render: () => {},
   });
+  lierTout();
   vueCriteres();
   return api;
 }

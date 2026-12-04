@@ -2,7 +2,7 @@
    fonctionner hors connexion. Les données (recettes, planning, liste) vivent
    dans localStorage et ne transitent jamais par le réseau. */
 
-const VERSION = 'miamdo-v1.10.0';
+const VERSION = 'miamdo-v1.10.1';
 const ASSETS = [
   './',
   './index.html',
